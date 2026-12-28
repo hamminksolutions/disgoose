@@ -43,7 +43,7 @@ The verification entries above describe the original remediation pass, not the l
 
 ## Follow-up verification, 2026-12-28 23:35 CET
 
-- The code and audit changes above are in local commits `4cf4747` and `3b71f3e`. GitHub authentication blocks the push; `origin/master` remains at `0852d14`. Consequently, the current production deployment and GitHub CI do not verify these commits.
+- The application code changes above are in local commits `4cf4747` and `3b71f3e`; the operational audit and benchmark are committed separately. GitHub authentication blocks the push; `origin/master` remains at `0852d14`. Consequently, the current production deployment and GitHub CI do not verify these commits.
 - After serializing Playwright's shared local services and starting Next directly, the complete E2E run passed 9/9 and exited cleanly outside the Windows process sandbox. The run exposed a real comma-decimal score regression; add/edit input and its accessible label were fixed and retested. Lint, TypeScript, 122 unit tests and the production build also passed.
 - The Supabase CLI can inspect staging, unlike the production-bound MCP connection. Staging is healthy but has no application schema, users or Storage data. A read-only migration dry-run lists all 12 repository migrations; none was applied to staging in this follow-up.
 - `supabase backups list` returned no physical backups and PITR disabled for both projects. No restore was attempted. Current account plan and any separate offsite backup remain unverified.
