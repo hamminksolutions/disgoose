@@ -2,11 +2,9 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./e2e",
-  fullyParallel: true,
-  // Default 30s is too tight once several specs run in parallel against one
-  // shared dev server, each doing real network round-trips (MusicBrainz
-  // search, Mailpit) — observed a spurious timeout at the default before
-  // this was raised, with the same spec passing comfortably in isolation.
+  // The suite shares one local Supabase and MusicBrainz rate limit. Keep the
+  // CI run deterministic instead of contending for those shared services.
+  workers: 1,
   timeout: 60_000,
   retries: 0,
   reporter: "list",
@@ -19,7 +17,9 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: "npm run dev",
+    // Launch Next directly so Playwright owns the server process on Windows,
+    // instead of leaving npm's child process behind during teardown.
+    command: "node node_modules/next/dist/bin/next dev",
     url: "http://127.0.0.1:3000",
     reuseExistingServer: false,
     timeout: 30_000,

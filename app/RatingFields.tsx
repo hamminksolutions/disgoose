@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { isPhysicalListenMethod, type ListenMethod } from "@/lib/ratings/upsertRating";
 import { LISTEN_METHODS } from "./ListenMethod";
 import { OwnedCheckbox } from "./Owned";
@@ -9,6 +9,13 @@ const REVIEW_MAX_LENGTH = 2000;
 
 function clampScore(value: number) {
   return Math.min(10, Math.max(1, Math.round(value * 10) / 10));
+}
+
+function parseScore(value: string): number | null {
+  const normalized = value.trim().replace(",", ".");
+  if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(normalized)) return null;
+  const parsed = Number(normalized);
+  return Number.isFinite(parsed) ? clampScore(parsed) : null;
 }
 
 /**
@@ -38,6 +45,7 @@ export function RatingFields({
   onReviewTextChange: (reviewText: string) => void;
 }) {
   const [scoreText, setScoreText] = useState(score.toFixed(1));
+  const scoreId = useId();
 
   function commitScore(next: number) {
     onScoreChange(next);
@@ -47,7 +55,7 @@ export function RatingFields({
   return (
     <>
       <div className="flex flex-col gap-[8px]">
-        <span className="text-[13px] text-text-secondary">Score</span>
+        <label htmlFor={scoreId} className="text-[13px] text-text-secondary">Score</label>
         <div className="flex items-center gap-[10px]">
           <button
             type="button"
@@ -58,18 +66,16 @@ export function RatingFields({
             −
           </button>
           <input
-            type="number"
+            id={scoreId}
+            type="text"
             inputMode="decimal"
-            step={0.1}
-            min={1}
-            max={10}
             value={scoreText}
             onChange={(e) => {
               setScoreText(e.target.value);
-              const parsed = parseFloat(e.target.value);
-              if (!Number.isNaN(parsed)) onScoreChange(clampScore(parsed));
+              const parsed = parseScore(e.target.value);
+              if (parsed !== null) onScoreChange(parsed);
             }}
-            onBlur={() => setScoreText(score.toFixed(1))}
+            onBlur={(e) => commitScore(parseScore(e.currentTarget.value) ?? score)}
             className="w-[72px] rounded-md border border-border bg-canvas px-[10px] py-[8px] text-center text-[18px] font-bold text-text-primary"
           />
           <button

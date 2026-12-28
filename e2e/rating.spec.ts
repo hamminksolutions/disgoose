@@ -25,7 +25,7 @@ test("a user can type a score with the keyboard, including a comma decimal", asy
 
   await searchAndSelectFirstAlbum(page, "Radiohead");
 
-  const scoreInput = page.getByRole("spinbutton");
+  const scoreInput = page.getByRole("textbox", { name: "Score" });
   await scoreInput.click();
   await page.keyboard.press("Control+A");
   await page.keyboard.press("Backspace");
@@ -53,7 +53,7 @@ test("a user can type a new score with the keyboard while editing an existing ra
   await page.getByRole("button", { name: /^View rating for/ }).click();
   await page.getByRole("button", { name: "Edit" }).click();
 
-  const scoreInput = page.getByRole("spinbutton");
+  const scoreInput = page.getByRole("textbox", { name: "Score" });
   await scoreInput.click();
   await page.keyboard.press("Control+A");
   await page.keyboard.press("Backspace");
