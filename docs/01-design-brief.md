@@ -59,6 +59,6 @@ Give Claude Design this document plus explicitly: "design the 5 screens from sec
 
 ## 8. Hard questions to still ask yourself (and me)
 - Do you allow a grid of 40 cells to stay empty if someone hasn't rated 40 albums yet, or do you fill it with placeholders? This has direct visual impact.
-- **Decided:** on the 41st album, the oldest album falls out of the *grid* (only the 40 most recent ratings are visible in the grid). All ratings — including older ones — remain findable via the separate list view (screen 5). Think about how you make the grid limit visually clear, and how prominent the link to the full list is (a small "view all" link below the grid seems obvious).
+- **Current implementation:** the owner's grid defaults to the 40 highest-rated albums; switching to **New** shows the 40 most recently first-rated albums. All ratings remain findable via the separate list view (screen 5). The public profile currently shows the 40 newest albums; aligning its sort behavior is a follow-up product decision. Make the grid limit clear and keep the full list easy to find.
 - **Decided:** review text is never visible in the grid itself — only cover + score. The review is only shown in the album detail popup (screen 4).
 - Do you show only your own profile in v1, or should the grid also be viewable publicly/by others? That changes whether you need a "shared link" view.

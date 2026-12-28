@@ -6,6 +6,14 @@ import type { ListenMethod } from "@/lib/ratings/upsertRating";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { ratingsRateLimitResponse } from "../rateLimitGuard";
+import { readJsonObject } from "@/lib/http/readJsonObject";
+
+const LISTEN_METHODS: ListenMethod[] = ["spotify", "cd", "vinyl", "streaming_other", "other"];
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function isValidReviewText(value: unknown): value is string | null | undefined {
+  return value === undefined || value === null || (typeof value === "string" && value.length <= 2000);
+}
 
 async function getCurrentUser(supabase: Awaited<ReturnType<typeof createServerSupabaseClient>>) {
   const {
@@ -41,19 +49,36 @@ export async function PUT(
     return NextResponse.json({ error: "not_authenticated" }, { status: 401 });
   }
 
+  const { id } = await params;
+  if (!UUID_PATTERN.test(id)) {
+    return NextResponse.json({ error: "invalid_rating_id" }, { status: 400 });
+  }
+
+  const body = await readJsonObject(request);
+  const allowedFields = new Set(["score", "listenMethod", "reviewText", "owned"]);
+  if (
+    !body ||
+    Object.keys(body).length === 0 ||
+    Object.keys(body).some((key) => !allowedFields.has(key)) ||
+    (body.score !== undefined &&
+      (typeof body.score !== "number" ||
+        !Number.isInteger(body.score) ||
+        body.score < 10 ||
+        body.score > 100)) ||
+    (body.listenMethod !== undefined &&
+      (typeof body.listenMethod !== "string" ||
+        !LISTEN_METHODS.includes(body.listenMethod as ListenMethod))) ||
+    !isValidReviewText(body.reviewText) ||
+    (body.owned !== undefined && typeof body.owned !== "boolean")
+  ) {
+    return NextResponse.json({ error: "invalid_request_body" }, { status: 400 });
+  }
+
   const admin = createAdminSupabaseClient();
   const rateLimitResponse = await ratingsRateLimitResponse(user.id, { supabase: admin });
   if (rateLimitResponse) {
     return rateLimitResponse;
   }
-
-  const { id } = await params;
-  const body = (await request.json()) as {
-    score?: number;
-    listenMethod?: ListenMethod;
-    reviewText?: string | null;
-    owned?: boolean;
-  };
 
   try {
     const rating = await updateRating(id, user.id, body, { supabase: admin });

@@ -1,5 +1,9 @@
 # Artist-first search ranking
 
+**2026-12-28 update:** The original three-step lookup below has been replaced by one release-group search across titles and artist credits. The current ranking uses match quality and diversity across credited artists. The ambiguous `jackson` query explicitly includes representative albums for Michael Jackson, the Jackson 5 and Janet Jackson. See [the search and API audit](../audits/05_SEARCH_AND_API_AUDIT.md).
+
+## Original decision
+
 MusicBrainz's release-group text search returns a relevance `score`, but that score is pure Lucene text-match quality — it has no concept of popularity, and it doesn't distinguish "this result's artist is the thing you searched for" from "this result's title happens to contain your search text." In practice this meant a search for e.g. "Radiohead" surfaced exact-title matches (an unrelated artist's album literally titled "Radiohead", tribute compilations, cover albums) ahead of the band's own famous discography, which often didn't appear on the results page at all.
 
 Since MusicBrainz exposes no popularity/prominence signal anywhere in its API (confirmed against its docs — only sparse, community-added tags exist), fixing this requires asking a different question than "what text matches best": first identify the artist entity the query names, then show that artist's own catalog. `searchReleaseGroups()` now:

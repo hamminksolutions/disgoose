@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated Supabase CLI metadata and agent worktree copies are not app source.
+    "supabase/.temp/**",
+    ".claude/worktrees/**",
   ]),
 ]);
 

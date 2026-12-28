@@ -1,8 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { upsertRating, type ListenMethod } from "@/lib/ratings/upsertRating";
+import { readJsonObject } from "@/lib/http/readJsonObject";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { ratingsRateLimitResponse } from "./rateLimitGuard";
+
+const LISTEN_METHODS: ListenMethod[] = ["spotify", "cd", "vinyl", "streaming_other", "other"];
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function isValidReviewText(value: unknown): value is string | null | undefined {
+  return value === undefined || value === null || (typeof value === "string" && value.length <= 2000);
+}
 
 export async function POST(request: NextRequest) {
   const supabase = await createServerSupabaseClient();
@@ -19,7 +27,25 @@ export async function POST(request: NextRequest) {
     return rateLimitResponse;
   }
 
-  const body = await request.json();
+  const body = await readJsonObject(request);
+  const allowedFields = new Set(["mbReleaseGroupId", "score", "listenMethod", "reviewText", "owned"]);
+  if (
+    !body ||
+    Object.keys(body).some((key) => !allowedFields.has(key)) ||
+    typeof body.mbReleaseGroupId !== "string" ||
+    !UUID_PATTERN.test(body.mbReleaseGroupId) ||
+    typeof body.score !== "number" ||
+    !Number.isInteger(body.score) ||
+    body.score < 10 ||
+    body.score > 100 ||
+    typeof body.listenMethod !== "string" ||
+    !LISTEN_METHODS.includes(body.listenMethod as ListenMethod) ||
+    !isValidReviewText(body.reviewText) ||
+    (body.owned !== undefined && typeof body.owned !== "boolean")
+  ) {
+    return NextResponse.json({ error: "invalid_request_body" }, { status: 400 });
+  }
+
   const { mbReleaseGroupId, score, listenMethod, reviewText, owned } = body as {
     mbReleaseGroupId: string;
     score: number;

@@ -2,12 +2,15 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
- * Refreshes the Supabase session cookie on every request. Server Components
+ * Refreshes the Supabase session cookie on app requests. Server Components
  * can only read cookies, not write them (see lib/supabase/server.ts) — this
  * is the one place in the App Router allowed to persist a refreshed token,
  * so it must run before any Server Component tries to read the session.
  */
 export async function proxy(request: NextRequest) {
+  // Album search serves public catalog metadata and never reads the session.
+  if (request.nextUrl.pathname === "/api/albums/search") return NextResponse.next();
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(

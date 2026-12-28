@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ListenMethod } from "./upsertRating";
+import type { SortBy } from "./getAllRatings";
 
 export type GridEntry = {
   ratingId: string;
@@ -27,16 +28,20 @@ type RatingRow = {
 
 export async function getProfileGrid(
   userId: string,
-  { supabase }: { supabase: SupabaseClient }
+  { supabase, sortBy = "newest" }: { supabase: SupabaseClient; sortBy?: SortBy }
 ): Promise<GridEntry[]> {
-  const { data, error } = await supabase
+  let query = supabase
     .from("ratings")
     .select(
       "id, score, listen_method, owned, albums ( mb_release_group_id, title, artist, cover_url )"
     )
-    .eq("user_id", userId)
-    .order("created_at", { ascending: false })
-    .limit(40);
+    .eq("user_id", userId);
+
+  query = sortBy === "highest_rated"
+    ? query.order("score", { ascending: false }).order("created_at", { ascending: false })
+    : query.order("created_at", { ascending: false });
+
+  const { data, error } = await query.limit(40);
 
   if (error) {
     throw new Error(`Could not load profile grid: ${error.message}`);

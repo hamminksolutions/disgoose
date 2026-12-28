@@ -124,7 +124,7 @@ describe("getProfileGrid", () => {
 
     for (let i = 0; i < 41; i++) {
       const albumId = await createTestAlbum(supabase, { title: `Album ${i}` });
-      await upsertRating({ userId, albumId, score: 50, listenMethod: "cd" }, { supabase });
+      await upsertRating({ userId, albumId, score: i === 0 ? 100 : 50, listenMethod: "cd" }, { supabase });
     }
 
     const grid = await getProfileGrid(userId, { supabase });
@@ -132,5 +132,10 @@ describe("getProfileGrid", () => {
     expect(grid).toHaveLength(40);
     expect(grid.map((r) => r.title)).not.toContain("Album 0");
     expect(grid.map((r) => r.title)).toContain("Album 40");
+
+    const highestRated = await getProfileGrid(userId, { supabase, sortBy: "highest_rated" });
+    expect(highestRated).toHaveLength(40);
+    expect(highestRated[0].title).toBe("Album 0");
+    expect(highestRated.map((r) => r.title)).not.toContain("Album 1");
   });
 });

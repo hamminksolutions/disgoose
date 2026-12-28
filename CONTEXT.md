@@ -12,8 +12,8 @@ _Avoid_: Release, pressing (that's a release, one level deeper than release-grou
 One user's evaluation of one album: score (1.0–10.0), listen method, optional review text. One Rating per (user, album) pair — re-rating overwrites the existing Rating, it is not a new entry. Score and listen method are visible to any visitor of the profile; review text is visible only to the rating owner and their Friends (see Friendship).
 
 **Grid**:
-The 5×8 view of a user's 40 most recent Ratings, ordered by the Rating's `created_at` (moment of first rating). Editing an existing Rating (score/review/listen method) never changes its position in the Grid — only a new first-time rating of a different album can push the oldest Rating out of the Grid. The Grid itself (covers + scores) is public to any visitor, regardless of Friendship.
-_Avoid_: "recently rated" without specifying created_at vs updated_at
+The 5×8 view of at most 40 Ratings. On the owner's profile, **Highest rated** is the default: the database selects the 40 highest scores, breaking ties by the Rating's `created_at` (moment of first rating), newest first. The **New** option selects the 40 most recently first-rated Ratings instead; editing a Rating does not change its position in that order. The public `/profile/[username]` view currently shows the 40 newest Ratings and has no sort control. Covers and scores are public to any visitor, regardless of Friendship.
+_Avoid_: "recently rated" without specifying created_at vs updated_at; assuming the owner and public grids currently use the same order
 
 **Friendship**:
 A mutual relationship between two Users, formed when one sends a Friend Request and the other accepts it. Grants each User visibility into the other's review text on every Rating. Does not affect visibility of the Grid, score, or listen method — those are public regardless of Friendship.

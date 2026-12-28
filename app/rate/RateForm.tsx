@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ListenMethod } from "@/lib/ratings/upsertRating";
 import { RatingFields } from "../RatingFields";
+import { normalizeSearchText } from "@/lib/musicbrainz/relevance";
 
 type Album = {
   mbReleaseGroupId: string;
@@ -11,14 +12,62 @@ type Album = {
   artist: string;
   coverUrl: string | null;
 };
+type Artist = { id: string; name: string };
+
+function artistIntent(value: string) {
+  return normalizeSearchText(value).replace(/^the /, "");
+}
+
+function AlbumCoverImage({ album }: { album: Album }) {
+  const previewUrl = `https://coverartarchive.org/release-group/${encodeURIComponent(
+    album.mbReleaseGroupId
+  )}/front-250`;
+  const [usePreview, setUsePreview] = useState(!album.coverUrl);
+  const [failed, setFailed] = useState(false);
+  const src = usePreview ? previewUrl : album.coverUrl;
+
+  if (!src || failed) return null;
+
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      referrerPolicy="no-referrer"
+      className="h-full w-full object-cover"
+      onError={() => {
+        if (!usePreview && album.coverUrl !== previewUrl) {
+          setUsePreview(true);
+        } else {
+          setFailed(true);
+        }
+      }}
+    />
+  );
+}
 
 export function RateForm() {
   const router = useRouter();
+  const searchRequestRef = useRef<AbortController | null>(null);
+  const artistRequestRef = useRef<AbortController | null>(null);
+  const discographyRequestRef = useRef<AbortController | null>(null);
+  const searchTokenRef = useRef(0);
+  const activeArtistRef = useRef<Artist | null>(null);
 
   const [query, setQuery] = useState("");
   const [isSearching, setIsSearching] = useState(false);
   const [searchFailed, setSearchFailed] = useState(false);
+  const [searchPartial, setSearchPartial] = useState<"popular" | "cached" | null>(null);
   const [results, setResults] = useState<Album[] | null>(null);
+  const [artists, setArtists] = useState<Artist[]>([]);
+  const [activeArtist, setActiveArtist] = useState<Artist | null>(null);
+  const [nextOffset, setNextOffset] = useState<number | null>(null);
+  const [loadingDiscography, setLoadingDiscography] = useState(false);
+  const [discographyFailed, setDiscographyFailed] = useState(false);
+  const [artistSearchPartial, setArtistSearchPartial] = useState(false);
+  const [isFindingArtists, setIsFindingArtists] = useState(false);
 
   const [selectedAlbum, setSelectedAlbum] = useState<Album | null>(null);
   const [score, setScore] = useState(5);
@@ -28,23 +77,132 @@ export function RateForm() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
+  useEffect(() => {
+    return () => {
+      searchRequestRef.current?.abort();
+      artistRequestRef.current?.abort();
+      discographyRequestRef.current?.abort();
+    };
+  }, []);
+
+  async function loadDiscography(artist: Artist, offset: number, token: number) {
+    discographyRequestRef.current?.abort();
+    const controller = new AbortController();
+    discographyRequestRef.current = controller;
+    setLoadingDiscography(true);
+    setDiscographyFailed(false);
+    try {
+      const params = new URLSearchParams({ q: artist.name, mode: "discography", artistId: artist.id, offset: String(offset) });
+      const response = await fetch(`/api/albums/search?${params}`, { signal: controller.signal });
+      if (!response.ok) throw new Error("Discography unavailable");
+      const body = await response.json() as { albums: Album[]; nextOffset: number | null };
+      if (searchTokenRef.current !== token || discographyRequestRef.current !== controller) return;
+      setResults((previous) => offset === 0 ? body.albums : [
+        ...(previous ?? []), ...body.albums.filter((album) => !previous?.some((old) => old.mbReleaseGroupId === album.mbReleaseGroupId)),
+      ]);
+      setSearchPartial(null);
+      setNextOffset(body.nextOffset);
+    } catch (error) {
+      if (searchTokenRef.current === token && discographyRequestRef.current === controller &&
+        !(error instanceof DOMException && error.name === "AbortError")) setDiscographyFailed(true);
+    } finally {
+      if (discographyRequestRef.current === controller) {
+        discographyRequestRef.current = null;
+        setLoadingDiscography(false);
+      }
+    }
+  }
+
+  function openArtist(artist: Artist, token = searchTokenRef.current) {
+    activeArtistRef.current = artist;
+    setActiveArtist(artist);
+    setSearchFailed(false);
+    setNextOffset(null);
+    setResults((previous) => previous?.filter((album) => normalizeSearchText(album.artist) === normalizeSearchText(artist.name)) ?? []);
+    setSearchPartial(null);
+    void loadDiscography(artist, 0, token);
+  }
+
+  async function loadArtists(q: string, token: number) {
+    artistRequestRef.current?.abort();
+    const controller = new AbortController();
+    artistRequestRef.current = controller;
+    setIsFindingArtists(true);
+    try {
+      const params = new URLSearchParams({ q, mode: "artists" });
+      const response = await fetch(`/api/albums/search?${params}`, { signal: controller.signal });
+      if (!response.ok) throw new Error("Artists unavailable");
+      const body = await response.json() as { artists: Artist[]; partial: boolean };
+      if (!Array.isArray(body.artists)) throw new Error("Invalid artists response");
+      if (searchTokenRef.current === token) {
+        setArtists(body.artists);
+        setArtistSearchPartial(body.partial);
+        const exact = body.artists.find((artist) => artistIntent(artist.name) === artistIntent(q));
+        if (exact && !activeArtistRef.current) openArtist(exact, token);
+      }
+    } catch (error) {
+      if (searchTokenRef.current === token && !(error instanceof DOMException && error.name === "AbortError"))
+        setArtistSearchPartial(true);
+    } finally {
+      if (artistRequestRef.current === controller) {
+        artistRequestRef.current = null;
+        setIsFindingArtists(false);
+      }
+    }
+  }
+
   async function runSearch(q: string) {
+    searchRequestRef.current?.abort();
+    artistRequestRef.current?.abort();
+    discographyRequestRef.current?.abort();
+    const token = ++searchTokenRef.current;
+    activeArtistRef.current = null;
+    const controller = new AbortController();
+    searchRequestRef.current = controller;
     setIsSearching(true);
     setSearchFailed(false);
+    setResults(null);
+    setSearchPartial(null);
+    setArtists([]);
+    setActiveArtist(null);
+    setNextOffset(null);
+    setArtistSearchPartial(false);
+    setDiscographyFailed(false);
+    void loadArtists(q, token);
     try {
-      const res = await fetch(`/api/albums/search?q=${encodeURIComponent(q)}`);
+      const res = await fetch(`/api/albums/search?q=${encodeURIComponent(q)}`, {
+        signal: controller.signal,
+      });
       if (!res.ok) {
-        setSearchFailed(true);
-        setResults(null);
+        if (searchRequestRef.current === controller && !activeArtistRef.current) {
+          setSearchFailed(true);
+          setResults(null);
+        }
         return;
       }
       const body = await res.json();
-      setResults(body.albums as Album[]);
-    } catch {
-      setSearchFailed(true);
-      setResults(null);
+      if (searchRequestRef.current === controller && !activeArtistRef.current) {
+        setResults(body.albums as Album[]);
+        setSearchPartial(body.partial === "popular" || body.partial === "cached" ? body.partial : null);
+        const suggestions = (body.artists ?? []) as Artist[];
+        setArtists((existing) => existing.length ? existing : suggestions);
+        const exact = suggestions.find((artist) => normalizeSearchText(artist.name) === normalizeSearchText(q));
+        if (exact) openArtist(exact, token);
+      }
+    } catch (error) {
+      if (
+        searchRequestRef.current === controller &&
+        !activeArtistRef.current &&
+        !(error instanceof DOMException && error.name === "AbortError")
+      ) {
+        setSearchFailed(true);
+        setResults(null);
+      }
     } finally {
-      setIsSearching(false);
+      if (searchRequestRef.current === controller) {
+        searchRequestRef.current = null;
+        setIsSearching(false);
+      }
     }
   }
 
@@ -91,14 +249,10 @@ export function RateForm() {
 
         <div className="flex gap-[12px] rounded-lg bg-surface p-[12px]">
           <div className="aspect-square w-[64px] shrink-0 overflow-hidden rounded-md bg-surface-raised">
-            {selectedAlbum.coverUrl && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={selectedAlbum.coverUrl}
-                alt=""
-                className="h-full w-full object-cover"
-              />
-            )}
+            <AlbumCoverImage
+              key={`${selectedAlbum.mbReleaseGroupId}:${selectedAlbum.coverUrl ?? ""}`}
+              album={selectedAlbum}
+            />
           </div>
           <div>
             <p className="font-heading text-[15px] font-semibold text-text-primary">
@@ -149,6 +303,7 @@ export function RateForm() {
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
+          maxLength={200}
           placeholder="Search for an album…"
           className="flex-1 rounded-md border border-border bg-canvas px-[12px] py-[10px] text-[14px] text-text-primary outline-none focus:border-border-strong"
         />
@@ -161,10 +316,38 @@ export function RateForm() {
       </form>
 
       {isSearching && <p className="text-[13px] text-text-muted">Searching…</p>}
+      {isFindingArtists && <p className="text-[13px] text-text-muted">Finding artists…</p>}
+
+      {artists.length > 0 && (
+        <div className="flex flex-col gap-[7px]">
+          <p className="text-[13px] text-text-muted">Artists</p>
+          <div className="flex flex-wrap gap-[7px]">
+            {artists.map((artist) => (
+              <button key={artist.id} type="button" onClick={() => openArtist(artist)}
+                className={`rounded-md border px-[10px] py-[7px] text-[13px] ${activeArtist?.id === artist.id
+                  ? "border-accent text-accent" : "border-border text-text-secondary"}`}>
+                {artist.name} · Albums
+              </button>
+            ))}
+          </div>
+          {artistSearchPartial && <p className="text-[12px] text-text-muted">More artists may be available later.</p>}
+        </div>
+      )}
+
+      {activeArtist && <p className="text-[13px] text-text-muted" role="status">
+        Albums by {activeArtist.name}{loadingDiscography ? " · Loading discography…" : ""}
+      </p>}
+      {discographyFailed && activeArtist && <button type="button" className="self-start text-[13px] text-accent"
+        onClick={() => void loadDiscography(activeArtist, nextOffset ?? 0, searchTokenRef.current)}>
+        Couldn&apos;t load more albums. Retry
+      </button>}
 
       {searchFailed && (
         <div className="flex items-center justify-between rounded-md border border-border bg-surface px-[12px] py-[10px]">
-          <p className="text-[13px] text-text-secondary">Couldn&apos;t search right now.</p>
+          <p className="text-[13px] text-text-secondary">
+            {artists.length ? "Album results are unavailable. Choose an artist or retry."
+              : isFindingArtists ? "Album results are unavailable. Looking for artists…" : "Couldn&apos;t search right now."}
+          </p>
           <button
             type="button"
             onClick={() => runSearch(query.trim())}
@@ -175,8 +358,15 @@ export function RateForm() {
         </div>
       )}
 
-      {!isSearching && !searchFailed && results !== null && results.length === 0 && (
-        <p className="text-[13px] text-text-muted">No albums found for &quot;{query}&quot;.</p>
+      {!isSearching && !searchFailed && !loadingDiscography && !discographyFailed && results !== null && results.length === 0 && (
+        <p className="text-[13px] text-text-muted">{activeArtist ? `No albums found for ${activeArtist.name}.` : `No albums found for “${query}”.`}</p>
+      )}
+
+      {!isSearching && !searchFailed && searchPartial && (
+        <p className="text-[13px] text-text-muted" role="status">
+          {searchPartial === "popular" ? "Showing popular albums by matching artists." : "Showing albums already in Disgoose."}
+          {" Search again to check for more."}
+        </p>
       )}
 
       {!isSearching && results && results.length > 0 && (
@@ -189,10 +379,10 @@ export function RateForm() {
                 className="flex w-full items-center gap-[12px] rounded-lg bg-surface p-[10px] text-left hover:bg-surface-raised"
               >
                 <div className="aspect-square w-[44px] shrink-0 overflow-hidden rounded-md bg-surface-raised">
-                  {album.coverUrl && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={album.coverUrl} alt="" className="h-full w-full object-cover" />
-                  )}
+                  <AlbumCoverImage
+                    key={`${album.mbReleaseGroupId}:${album.coverUrl ?? ""}`}
+                    album={album}
+                  />
                 </div>
                 <div>
                   <p className="text-[14px] text-text-primary">{album.title}</p>
@@ -202,6 +392,12 @@ export function RateForm() {
             </li>
           ))}
         </ul>
+      )}
+      {activeArtist && nextOffset !== null && !loadingDiscography && !discographyFailed && (
+        <button type="button" className="rounded-md border border-border px-[12px] py-[9px] text-[13px] text-text-primary"
+          onClick={() => void loadDiscography(activeArtist, nextOffset, searchTokenRef.current)}>
+          Load more albums
+        </button>
       )}
     </div>
   );

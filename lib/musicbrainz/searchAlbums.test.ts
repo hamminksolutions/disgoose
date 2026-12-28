@@ -1,9 +1,35 @@
 import { describe, it, expect, vi } from "vitest";
 import { randomUUID } from "node:crypto";
-import { searchAlbums, getCachedAlbum } from "./searchAlbums";
+import { searchAlbums, getCachedAlbum, prepareSearchResults, searchCachedAlbums } from "./searchAlbums";
 import { createTestSupabaseClient } from "../supabase/testClient";
 
 describe("searchAlbums", () => {
+  it("makes every returned album available for rating before covers load", async () => {
+    const supabase = createTestSupabaseClient();
+    const id = randomUUID();
+    const result = { id, title: "Ready to rate", artist: "Example artist" };
+
+    const albums = await prepareSearchResults([result], { supabase });
+
+    expect(albums).toEqual([
+      { mbReleaseGroupId: id, title: result.title, artist: result.artist, coverUrl: null },
+    ]);
+    expect(await getCachedAlbum(id, { supabase })).toEqual(albums[0]);
+  });
+
+  it("finds already stored albums by words split between artist and title", async () => {
+    const supabase = createTestSupabaseClient();
+    const marker = randomUUID().slice(0, 8);
+    const original = { id: randomUUID(), title: `Twilight ${marker}`, artist: "Example Band" };
+    const tribute = { id: randomUUID(), title: `Example Band Twilight ${marker}`, artist: "Another Band" };
+    const unrelated = { id: randomUUID(), title: `Twilight ${marker}`, artist: "Another Band" };
+    await prepareSearchResults([tribute, unrelated, original], { supabase });
+
+    const matches = await searchCachedAlbums(`Example Band Twilight ${marker}`, { supabase });
+
+    expect(matches.map(({ mbReleaseGroupId }) => mbReleaseGroupId)).toEqual([original.id, tribute.id]);
+  });
+
   it("maps a MusicBrainz release-group result to an Album", async () => {
     const musicbrainz = {
       searchReleaseGroups: vi.fn().mockResolvedValue([

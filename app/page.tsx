@@ -48,18 +48,15 @@ export default async function HomePage({
     );
   }
 
+  const params = await searchParams;
+  const sortBy: SortBy = params.sortBy === "newest" ? "newest" : "highest_rated";
   const admin = createAdminSupabaseClient();
   const [{ data: profile }, grid, stats, pendingRequests] = await Promise.all([
     admin.from("users").select("username, avatar_url, created_at").eq("id", user.id).single(),
-    getProfileGrid(user.id, { supabase: admin }),
+    getProfileGrid(user.id, { supabase: admin, sortBy }),
     getRatingStats(user.id, { supabase: admin }),
     getPendingRequests(user.id, { supabase: admin }),
   ]);
-
-  const params = await searchParams;
-  const sortBy: SortBy = params.sortBy === "highest_rated" ? "highest_rated" : "newest";
-  const sortedGrid =
-    sortBy === "highest_rated" ? [...grid].sort((a, b) => b.score - a.score) : grid;
 
   const collectingSince = profile?.created_at
     ? new Date(profile.created_at).getFullYear()
@@ -91,7 +88,7 @@ export default async function HomePage({
           />
         )}
 
-        {sortedGrid.length > 0 && (
+        {grid.length > 0 && (
           <div className="flex w-full max-w-2xl items-center justify-between">
             <p className="font-heading text-[16px] font-bold text-text-secondary">Grid</p>
             <div className="flex gap-[6px] rounded-full border border-border bg-surface p-[6px]">
@@ -115,7 +112,7 @@ export default async function HomePage({
           </div>
         )}
 
-        <ProfileGrid entries={sortedGrid} />
+        <ProfileGrid entries={grid} />
       </main>
     </>
   );

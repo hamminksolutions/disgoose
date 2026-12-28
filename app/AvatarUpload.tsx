@@ -8,6 +8,19 @@ import { updateAvatarUrlAction } from "./settings/actions";
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_BYTES = 5 * 1024 * 1024;
 const AVATARS_BUCKET = "avatars";
+const AVATAR_PUBLIC_PATH = "/storage/v1/object/public/avatars/";
+
+function ownAvatarObjectPath(avatarUrl: string | null, userId: string): string | null {
+  if (!avatarUrl) return null;
+  try {
+    const pathname = decodeURIComponent(new URL(avatarUrl).pathname);
+    if (!pathname.startsWith(AVATAR_PUBLIC_PATH)) return null;
+    const objectPath = pathname.slice(AVATAR_PUBLIC_PATH.length);
+    return objectPath.startsWith(`${userId}/`) ? objectPath : null;
+  } catch {
+    return null;
+  }
+}
 
 /** Crops the loaded image to a centered square and re-encodes it as a JPEG blob, so every upload lands at a predictable path/content-type regardless of the source file's shape or format. */
 async function cropToSquareJpeg(file: File): Promise<Blob> {
@@ -66,6 +79,9 @@ export function AvatarUpload({
     setBusy(true);
     try {
       const blob = await cropToSquareJpeg(file);
+      if (blob.size > MAX_BYTES) {
+        throw new Error("Processed avatar must be 5MB or smaller");
+      }
       // A fresh filename per upload (rather than a fixed name) means the
       // stored URL itself changes, so the browser never shows a stale
       // cached image at an old avatar's URL.
@@ -88,6 +104,18 @@ export function AvatarUpload({
       }
 
       setAvatarUrl(publicUrl);
+      const previousPath = ownAvatarObjectPath(avatarUrl, userId);
+      if (previousPath && previousPath !== path) {
+        // Keep the new avatar even if cleanup of the previous public object fails.
+        try {
+          const { error: cleanupError } = await supabase.storage
+            .from(AVATARS_BUCKET)
+            .remove([previousPath]);
+          if (cleanupError) console.warn("Could not remove the previous avatar", cleanupError);
+        } catch (cleanupError) {
+          console.warn("Could not remove the previous avatar", cleanupError);
+        }
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not upload avatar");
     } finally {

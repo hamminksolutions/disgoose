@@ -36,6 +36,19 @@ export default async function SettingsPage() {
             />
           )}
 
+          <section className="flex flex-col gap-[8px]">
+            <h2 className="font-heading text-[18px] font-bold text-text-primary">Your data</h2>
+            <p className="text-[13px] text-text-secondary">
+              Download your account details, ratings, reviews, and friendship records as JSON.
+            </p>
+            <a
+              href="/api/account/export"
+              className="self-start rounded-md border border-border px-[16px] py-[10px] text-[14px] font-semibold text-text-primary"
+            >
+              Download my data
+            </a>
+          </section>
+
           <DeleteAccountButton />
         </div>
       </main>
