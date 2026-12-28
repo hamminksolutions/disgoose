@@ -64,7 +64,9 @@ Supabase also reports leaked-password protection disabled. Enable it as a separa
 
 ### Still unknown
 
-The MCP surface does not expose Supabase plan, backup retention or restore status. No backup metadata or restore rehearsal was available, so backup readiness remains unverified. RLS and grants were checked in production; query results did not inspect user rows.
+The MCP surface does not expose Supabase plan, backup retention or restore status. A later CLI check returned `backups: []` and `pitr_enabled: false` for both production and staging. This establishes that the CLI listed no available physical backups; account plan, possible separate logical/offsite backups and restore readiness remain unverified. RLS and grants were checked in production; query results did not inspect user rows.
+
+The CLI also reached the separate staging project. It is healthy but has no `public` tables, migration history, auth users, Storage buckets or Storage objects. A `supabase db push --dry-run` against staging enumerated all 12 repository migrations. No staging migration was executed, so policy/grant comparisons and route deny cases remain open. See [release readiness](15_RELEASE_READINESS_2026-12-28.md).
 
 ## Migration guidance
 

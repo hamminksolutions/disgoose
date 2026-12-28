@@ -40,3 +40,11 @@
 - Stable parallel E2E execution and Playwright web-server teardown, production search/performance measurements, accessibility review and artwork licensing review.
 
 The verification entries above describe the original remediation pass, not the later source-upload deployments. For current operational priorities, see [15_RELEASE_READINESS_2026-12-28.md](15_RELEASE_READINESS_2026-12-28.md).
+
+## Follow-up verification, 2026-12-28 23:35 CET
+
+- The code and audit changes above are in local commits `4cf4747` and `3b71f3e`. GitHub authentication blocks the push; `origin/master` remains at `0852d14`. Consequently, the current production deployment and GitHub CI do not verify these commits.
+- After serializing Playwright's shared local services and starting Next directly, the complete E2E run passed 9/9 and exited cleanly outside the Windows process sandbox. The run exposed a real comma-decimal score regression; add/edit input and its accessible label were fixed and retested. Lint, TypeScript, 122 unit tests and the production build also passed.
+- The Supabase CLI can inspect staging, unlike the production-bound MCP connection. Staging is healthy but has no application schema, users or Storage data. A read-only migration dry-run lists all 12 repository migrations; none was applied to staging in this follow-up.
+- `supabase backups list` returned no physical backups and PITR disabled for both projects. No restore was attempted. Current account plan and any separate offsite backup remain unverified.
+- A controlled 5-case/2-pass public-search smoke returned 10 HTTP 200 responses and 10 matching canonical-ID expectations. Full measurements await the pushed code; see the release-readiness checklist and the saved smoke report.

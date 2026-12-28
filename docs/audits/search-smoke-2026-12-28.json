@@ -1,0 +1,217 @@
+{
+  "measuredAt": "2026-12-28T22:34:04.887Z",
+  "baseUrl": "https://disgoose.vercel.app",
+  "caseCount": 5,
+  "gapMs": 4000,
+  "timeoutMs": 20000,
+  "notes": [
+    "First pass may be prewarmed; repeat is warm only if the cache survived.",
+    "Client timing includes network and JSON transfer, not browser paint or image loading.",
+    "Stored cover URL count does not prove that the browser loaded the image.",
+    "Cache-hit ratio is unavailable because the API does not expose a cache-hit signal."
+  ],
+  "passes": [
+    {
+      "name": "first",
+      "summary": {
+        "requests": 5,
+        "httpErrors": 0,
+        "expectationsPassed": 5,
+        "clientP50Ms": 2385,
+        "clientP95Ms": 7041,
+        "serverP50Ms": 2168,
+        "serverP95Ms": 2210,
+        "partialResponses": 3,
+        "duplicateIds": 0,
+        "storedCoverUrls": 17,
+        "returnedAlbums": 20
+      },
+      "rows": [
+        {
+          "query": "jackson",
+          "mode": "artists",
+          "status": 200,
+          "durationMs": 7041,
+          "serverMs": null,
+          "partial": false,
+          "resultCount": 15,
+          "duplicateIds": 0,
+          "coverUrls": 0,
+          "ranks": {
+            "f27ec8db-af05-4f36-916e-3d57f91ecf5e": 1,
+            "6be2828f-6c0d-4059-99d4-fa18acf1a296": 3
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "frank",
+          "mode": "artists",
+          "status": 200,
+          "durationMs": 4518,
+          "serverMs": null,
+          "partial": true,
+          "resultCount": 4,
+          "duplicateIds": 0,
+          "coverUrls": 0,
+          "ranks": {
+            "e520459c-dff4-491d-a6e4-c97be35e0044": 1,
+            "197450cd-0124-4164-b723-3c22dd16494d": 2,
+            "e20747e7-55a4-452e-8766-7b985585082d": 3
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "neptunes",
+          "mode": "artists",
+          "status": 200,
+          "durationMs": 172,
+          "serverMs": null,
+          "partial": false,
+          "resultCount": 4,
+          "duplicateIds": 0,
+          "coverUrls": 0,
+          "ranks": {
+            "253bfe58-d68a-4f96-9b7a-70d977cbf66d": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "thriller",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 2385,
+          "serverMs": 2209.5,
+          "partial": "cached",
+          "resultCount": 9,
+          "duplicateIds": 0,
+          "coverUrls": 7,
+          "ranks": {
+            "f32fab67-77dd-3937-addc-9062e28e4c37": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "ok computer",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 2323,
+          "serverMs": 2167.6,
+          "partial": "cached",
+          "resultCount": 11,
+          "duplicateIds": 0,
+          "coverUrls": 10,
+          "ranks": {
+            "b1392450-e666-3926-a536-22c65f834433": 1
+          },
+          "passed": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "name": "repeat",
+      "summary": {
+        "requests": 5,
+        "httpErrors": 0,
+        "expectationsPassed": 5,
+        "clientP50Ms": 772,
+        "clientP95Ms": 3262,
+        "serverP50Ms": 605,
+        "serverP95Ms": 1580,
+        "partialResponses": 0,
+        "duplicateIds": 0,
+        "storedCoverUrls": 8,
+        "returnedAlbums": 32
+      },
+      "rows": [
+        {
+          "query": "jackson",
+          "mode": "artists",
+          "status": 200,
+          "durationMs": 157,
+          "serverMs": null,
+          "partial": false,
+          "resultCount": 15,
+          "duplicateIds": 0,
+          "coverUrls": 0,
+          "ranks": {
+            "f27ec8db-af05-4f36-916e-3d57f91ecf5e": 1,
+            "6be2828f-6c0d-4059-99d4-fa18acf1a296": 3
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "frank",
+          "mode": "artists",
+          "status": 200,
+          "durationMs": 3262,
+          "serverMs": null,
+          "partial": false,
+          "resultCount": 15,
+          "duplicateIds": 0,
+          "coverUrls": 0,
+          "ranks": {
+            "e520459c-dff4-491d-a6e4-c97be35e0044": 1,
+            "197450cd-0124-4164-b723-3c22dd16494d": 2,
+            "e20747e7-55a4-452e-8766-7b985585082d": 3
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "neptunes",
+          "mode": "artists",
+          "status": 200,
+          "durationMs": 177,
+          "serverMs": null,
+          "partial": false,
+          "resultCount": 4,
+          "duplicateIds": 0,
+          "coverUrls": 0,
+          "ranks": {
+            "253bfe58-d68a-4f96-9b7a-70d977cbf66d": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "thriller",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 772,
+          "serverMs": 604.7,
+          "partial": null,
+          "resultCount": 25,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "f32fab67-77dd-3937-addc-9062e28e4c37": 2
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "ok computer",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1723,
+          "serverMs": 1579.8,
+          "partial": null,
+          "resultCount": 7,
+          "duplicateIds": 0,
+          "coverUrls": 7,
+          "ranks": {
+            "b1392450-e666-3926-a536-22c65f834433": 1
+          },
+          "passed": true,
+          "error": null
+        }
+      ]
+    }
+  ]
+}

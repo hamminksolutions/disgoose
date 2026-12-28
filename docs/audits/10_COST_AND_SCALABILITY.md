@@ -13,6 +13,7 @@
 - MusicBrainz calls are globally serialized by database reservations at 1.1-second intervals. This protects provider limits but caps aggregate search-provider throughput; measure queue wait and user-visible latency under expected concurrency before scaling.
 - The Vercel billing charges endpoint returned `costs_not_found` for the requested 30-day window. This does not establish zero usage or zero cost; account billing totals and quotas remain unverified.
 - After the user reactivated production `albumcollectie`, Supabase MCP completed health/security checks and returned the live schema/migrations. Migration `20261228120335_harden_database_and_avatar_storage` was applied and verified. Backup retention and restore readiness remain unverified because those details are not exposed by the available MCP tools.
+- A later Supabase CLI check reached both projects: `supabase backups list --project-ref ...` reported no available physical backups and PITR disabled for both. The organization plan and any separate logical/offsite backups were not exposed by this check. [Supabase's current backup guide](https://supabase.com/docs/guides/platform/backups) says database backups exclude Storage object bytes and recommends regular offsite CLI exports for Free projects. Recovery remains unverified.
 
 These observations describe tool-accessible metadata on the audit date. They do not establish plan entitlements, spending limits, actual public reachability, database exposure, or recovery capability.
 
