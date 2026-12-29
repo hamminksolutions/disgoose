@@ -77,7 +77,7 @@ export function ProfileGrid({
 
   return (
     <>
-      <div className="grid w-full grid-cols-5 gap-[6px] sm:grid-cols-8 sm:gap-[10px] lg:grid-cols-10 2xl:grid-cols-12">
+      <div className="mx-auto grid w-full max-w-screen-xl grid-cols-4 gap-[6px] sm:grid-cols-5 sm:gap-[10px] md:grid-cols-8">
         {visibleEntries.map((entry) => (
           <button
             key={entry.ratingId}
@@ -111,7 +111,7 @@ export function ProfileGrid({
       </div>
 
       {(moreAvailable || loadError) && (
-        <div className="flex w-full flex-col items-center gap-[8px] py-[8px]">
+        <div className="mx-auto flex w-full max-w-screen-xl flex-col items-center gap-[8px] py-[8px]">
           <button
             type="button"
             onClick={loadMore}

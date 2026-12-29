@@ -24,7 +24,7 @@ export default async function PublicProfilePage({
   ]);
 
   return (
-    <main className="mx-auto flex w-full max-w-screen-2xl flex-1 flex-col items-center gap-[12px] px-[16px] py-[16px] sm:px-[22px] lg:gap-[14px] lg:px-[28px] lg:py-[20px]">
+    <main className="mx-auto flex w-full max-w-screen-xl flex-1 flex-col items-center gap-[12px] px-[16px] py-[16px] sm:px-[22px] lg:gap-[14px] lg:px-[28px] lg:py-[20px]">
       <p className="w-full font-heading text-[18px] font-semibold text-text-primary">
         {profileUser.username}
       </p>

@@ -65,7 +65,7 @@ export default async function HomePage({
   return (
     <>
       <TopNav active="profile" />
-      <main className="mx-auto flex w-full max-w-screen-2xl flex-1 flex-col items-center gap-[12px] px-[16px] py-[16px] sm:px-[22px] lg:gap-[14px] lg:px-[28px] lg:py-[20px]">
+      <main className="mx-auto flex w-full max-w-screen-xl flex-1 flex-col items-center gap-[12px] px-[16px] py-[16px] sm:px-[22px] lg:gap-[14px] lg:px-[28px] lg:py-[20px]">
         <FriendRequestsBell initialRequests={pendingRequests} />
 
         <div className="flex w-full items-center justify-between">
