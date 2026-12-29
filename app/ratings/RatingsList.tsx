@@ -25,21 +25,23 @@ export function RatingsList({ items }: { items: GridEntry[] }) {
             <button
               type="button"
               onClick={() => setOpenRatingId(entry.ratingId)}
-              className="flex w-full items-center gap-[12px] rounded-lg bg-surface p-[8px] text-left hover:bg-surface-raised"
+              className="grid w-full grid-cols-[40px_minmax(0,1fr)_auto] grid-rows-[auto_auto] items-center gap-x-[10px] gap-y-[6px] rounded-lg bg-surface p-[8px] text-left hover:bg-surface-raised md:flex md:gap-[12px]"
             >
-              <div className="aspect-square w-[40px] shrink-0 overflow-hidden rounded-md bg-surface-raised">
+              <div className="row-span-2 aspect-square w-[40px] shrink-0 overflow-hidden rounded-md bg-surface-raised md:row-span-1">
                 {entry.coverUrl && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={entry.coverUrl} alt="" className="h-full w-full object-cover" />
                 )}
               </div>
-              <div className="min-w-0 flex-1">
+              <div className="col-start-2 row-start-1 min-w-0 md:flex-1">
                 <p className="truncate text-[14px] text-text-primary">{entry.title}</p>
                 <p className="truncate text-[12.5px] text-text-secondary">{entry.artist}</p>
               </div>
-              <OwnedBadge owned={entry.owned} />
-              <ListenMethodBadge listenMethod={entry.listenMethod} />
-              <span className="shrink-0 rounded-full bg-accent px-[8px] py-[3px] text-[12.5px] font-semibold text-canvas">
+              <div className="col-start-2 row-start-2 flex min-w-0 items-center gap-[6px] md:ml-auto">
+                <OwnedBadge owned={entry.owned} reserveSpace={false} />
+                <ListenMethodBadge listenMethod={entry.listenMethod} />
+              </div>
+              <span className="col-start-3 row-start-1 shrink-0 self-start rounded-full bg-accent px-[8px] py-[3px] text-[12.5px] font-semibold text-canvas md:self-auto">
                 {formatScore(entry.score)}
               </span>
             </button>

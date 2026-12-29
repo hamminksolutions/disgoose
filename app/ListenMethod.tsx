@@ -63,13 +63,12 @@ export function ListenMethodIcon({
 
 /**
  * Icon + label pill — all-ratings list rows and the rating detail read view.
- * Fixed width so this badge sits at the same
- * position regardless of which listen method a row has, rather than shifting with label length.
+ * Compact, content-sized pill for rating summaries and all-ratings rows.
  */
 export function ListenMethodBadge({ listenMethod }: { listenMethod: ListenMethod }) {
   return (
-    <span className="flex w-[144px] shrink-0 items-center justify-center gap-[6px] rounded-full border border-border px-[10px] py-[6px] text-[13px] font-semibold text-text-secondary">
-      <ListenMethodIcon listenMethod={listenMethod} size={12} />
+    <span className="flex w-fit min-w-[72px] shrink-0 items-center justify-center gap-[5px] rounded-full border border-border px-[8px] py-[4px] text-[12px] font-semibold text-text-secondary">
+      <ListenMethodIcon listenMethod={listenMethod} size={11} />
       {listenMethodLabel(listenMethod)}
     </span>
   );

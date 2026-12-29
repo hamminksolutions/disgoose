@@ -1,13 +1,20 @@
 /**
  * Green pill badge marking a rating as owned — detail modal and the all-ratings list, alongside `ListenMethodBadge`.
- * Always renders (invisibly when not owned) so it reserves its width, keeping `ListenMethodBadge` at a fixed
- * position immediately to its right regardless of whether this row/record is owned.
+ * Reserves its width when not owned by default, keeping the detail-modal badge aligned; list rows can opt out.
  */
-export function OwnedBadge({ owned }: { owned: boolean }) {
+export function OwnedBadge({
+  owned,
+  reserveSpace = true,
+}: {
+  owned: boolean;
+  reserveSpace?: boolean;
+}) {
+  if (!owned && !reserveSpace) return null;
+
   return (
     <span
       aria-hidden={!owned}
-      className={`inline-flex shrink-0 items-center gap-[6px] rounded-full border-[1.5px] border-accent-secondary bg-accent-secondary/16 px-[12px] py-[6px] text-[12.5px] font-bold text-accent-secondary ${
+      className={`inline-flex shrink-0 items-center gap-[6px] rounded-full border-[1.5px] border-accent-secondary bg-accent-secondary/16 px-[10px] py-[4px] text-[12px] font-bold text-accent-secondary ${
         owned ? "" : "invisible"
       }`}
     >
