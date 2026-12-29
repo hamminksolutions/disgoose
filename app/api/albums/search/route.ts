@@ -67,7 +67,14 @@ async function findSearchAlbums(query: string, supabase: ReturnType<typeof creat
 
   const finish = async (result: NonNullable<typeof outcome>) => {
     if ("error" in result) throw result.error;
-    return { albums: await prepareSearchResults(result.results, { supabase }), partial: null };
+    const snapshotPlays = new Map([
+      ...artists.flatMap(({ albums }) => albums.map(({ id, plays }) => [id, plays ?? 0] as const)),
+      ...albumHints.map(({ id, plays }) => [id, plays] as const),
+    ]);
+    const ranked = result.results.map((album, index) => ({ album, index }))
+      .sort((a, b) => (snapshotPlays.get(b.album.id) ?? 0) - (snapshotPlays.get(a.album.id) ?? 0) || a.index - b.index)
+      .map(({ album }) => album);
+    return { albums: await prepareSearchResults(ranked, { supabase }), partial: null };
   };
   if (outcome && "results" in outcome && outcome.results.length) return finish(outcome);
 
