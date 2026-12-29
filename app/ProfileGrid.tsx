@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import type { GridEntry } from "@/lib/ratings/getProfileGrid";
+import type { SortBy } from "@/lib/ratings/getAllRatings";
 import { formatScore } from "@/lib/ratings/formatScore";
 import { ListenMethodIcon } from "./ListenMethod";
 import { OwnedRing } from "./Owned";
@@ -14,11 +15,13 @@ export function ProfileGrid({
   entries,
   hasMore = false,
   username,
+  sortBy = "newest",
   readOnly = false,
 }: {
   entries: GridEntry[];
   hasMore?: boolean;
   username: string;
+  sortBy?: SortBy;
   readOnly?: boolean;
 }) {
   const [openRatingId, setOpenRatingId] = useState<string | null>(null);
@@ -33,7 +36,7 @@ export function ProfileGrid({
     setLoadError(null);
     try {
       const response = await fetch(
-        `/api/profile-grid?username=${encodeURIComponent(username)}&offset=${visibleEntries.length}`
+        `/api/profile-grid?username=${encodeURIComponent(username)}&offset=${visibleEntries.length}&sortBy=${sortBy}`
       );
       if (!response.ok) throw new Error("Could not load more albums. Please try again.");
       const page = (await response.json()) as { entries: GridEntry[]; hasMore: boolean };

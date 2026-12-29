@@ -117,6 +117,7 @@ export default async function HomePage({
           entries={grid.slice(0, 40)}
           hasMore={stats.count > 40}
           username={profile?.username ?? user.email ?? ""}
+          sortBy={sortBy}
         />
       </main>
     </>

@@ -8,9 +8,17 @@ const PAGE_SIZE = 40;
 export async function GET(request: NextRequest) {
   const username = request.nextUrl.searchParams.get("username")?.trim();
   const rawOffset = request.nextUrl.searchParams.get("offset") ?? "";
+  const rawSortBy = request.nextUrl.searchParams.get("sortBy") ?? "newest";
+  const sortBy = rawSortBy === "highest_rated" ? "highest_rated" : "newest";
   const offset = Number(rawOffset);
 
-  if (!username || username.length > 32 || !/^\d+$/.test(rawOffset) || !Number.isSafeInteger(offset)) {
+  if (
+    !username ||
+    username.length > 32 ||
+    !/^\d+$/.test(rawOffset) ||
+    !Number.isSafeInteger(offset) ||
+    !["newest", "highest_rated"].includes(rawSortBy)
+  ) {
     return NextResponse.json({ error: "invalid_request" }, { status: 400 });
   }
 
@@ -23,6 +31,7 @@ export async function GET(request: NextRequest) {
   try {
     const page = await getProfileGrid(profile.id, {
       supabase,
+      sortBy,
       limit: PAGE_SIZE + 1,
       offset,
     });
