@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Avatar } from "./Avatar";
-import { logoutAction } from "./logout/actions";
+import { LogoutConfirmButton } from "./LogoutConfirmButton";
 
 const TABS = [
   { key: "profile", label: "Profile", href: "/" },
@@ -81,14 +81,7 @@ export function TopNav({
               Settings
             </Link>
             <div className="my-[4px] border-t border-border" />
-            <form action={logoutAction}>
-              <button
-                type="submit"
-                className="w-full rounded-lg px-[10px] py-[9px] text-left text-[13px] text-text-secondary hover:bg-surface hover:text-text-primary"
-              >
-                Log out
-              </button>
-            </form>
+            <LogoutConfirmButton />
           </div>
         </details>
       </div>
