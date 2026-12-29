@@ -53,7 +53,7 @@ export default async function HomePage({
   const admin = createAdminSupabaseClient();
   const [{ data: profile }, grid, stats, pendingRequests] = await Promise.all([
     admin.from("users").select("username, avatar_url, created_at").eq("id", user.id).single(),
-    getProfileGrid(user.id, { supabase: admin, sortBy }),
+    getProfileGrid(user.id, { supabase: admin, sortBy, limit: 41 }),
     getRatingStats(user.id, { supabase: admin }),
     getPendingRequests(user.id, { supabase: admin }),
   ]);
@@ -65,10 +65,10 @@ export default async function HomePage({
   return (
     <>
       <TopNav active="profile" />
-      <main className="flex flex-1 flex-col items-center gap-[18px] p-[28px]">
+      <main className="mx-auto flex w-full max-w-screen-2xl flex-1 flex-col items-center gap-[12px] px-[16px] py-[16px] sm:px-[22px] lg:gap-[14px] lg:px-[28px] lg:py-[20px]">
         <FriendRequestsBell initialRequests={pendingRequests} />
 
-        <div className="flex w-full max-w-2xl items-center justify-between">
+        <div className="flex w-full items-center justify-between">
           <p className="font-heading text-[18px] font-semibold text-text-primary">
             {profile?.username ?? user.email}
           </p>
@@ -89,7 +89,7 @@ export default async function HomePage({
         )}
 
         {grid.length > 0 && (
-          <div className="flex w-full max-w-2xl items-center justify-between">
+          <div className="flex w-full items-center justify-between">
             <p className="font-heading text-[16px] font-bold text-text-secondary">Grid</p>
             <div className="flex gap-[6px] rounded-full border border-border bg-surface p-[6px]">
               <Link
@@ -112,7 +112,12 @@ export default async function HomePage({
           </div>
         )}
 
-        <ProfileGrid entries={grid} />
+        <ProfileGrid
+          key={sortBy}
+          entries={grid.slice(0, 40)}
+          hasMore={stats.count > 40}
+          username={profile?.username ?? user.email ?? ""}
+        />
       </main>
     </>
   );

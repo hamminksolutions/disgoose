@@ -15,7 +15,7 @@ One user's evaluation of one album: score (1.0–10.0), listen method, optional 
 How a user listened to an album: `streaming`, `cd`, `vinyl`, or `other`. Streaming services such as Spotify belong to the single `streaming` category.
 
 **Grid**:
-The 5×8 view of at most 40 Ratings. On the owner's profile, **Highest rated** is the default: the database selects the 40 highest scores, breaking ties by the Rating's `created_at` (moment of first rating), newest first. The **New** option selects the 40 most recently first-rated Ratings instead; editing a Rating does not change its position in that order. The public `/profile/[username]` view currently shows the 40 newest Ratings and has no sort control. Covers and scores are public to any visitor, regardless of Friendship.
+The responsive cover grid on a profile. It initially shows up to 40 Ratings; **Show more albums** appends the next 40. On the owner's profile, **Highest rated** is the default: the database selects the 40 highest scores, breaking ties by the Rating's `created_at` (moment of first rating), newest first. The **New** option selects the 40 most recently first-rated Ratings instead; editing a Rating does not change its position in that order. The public `/profile/[username]` view starts with the 40 newest Ratings and has no sort control. Covers and scores are public to any visitor, regardless of Friendship.
 _Avoid_: "recently rated" without specifying created_at vs updated_at; assuming the owner and public grids currently use the same order
 
 **Friendship**:

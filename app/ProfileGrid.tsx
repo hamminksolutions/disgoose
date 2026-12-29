@@ -12,16 +12,43 @@ import { PublicRatingModal } from "./PublicRatingModal";
 /** `readOnly` renders the public, non-owner view — no edit/delete affordances in the popup. */
 export function ProfileGrid({
   entries,
+  hasMore = false,
+  username,
   readOnly = false,
 }: {
   entries: GridEntry[];
+  hasMore?: boolean;
+  username: string;
   readOnly?: boolean;
 }) {
   const [openRatingId, setOpenRatingId] = useState<string | null>(null);
+  const [visibleEntries, setVisibleEntries] = useState(entries);
+  const [moreAvailable, setMoreAvailable] = useState(hasMore);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  async function loadMore() {
+    if (loadingMore || !moreAvailable) return;
+    setLoadingMore(true);
+    setLoadError(null);
+    try {
+      const response = await fetch(
+        `/api/profile-grid?username=${encodeURIComponent(username)}&offset=${visibleEntries.length}`
+      );
+      if (!response.ok) throw new Error("Could not load more albums. Please try again.");
+      const page = (await response.json()) as { entries: GridEntry[]; hasMore: boolean };
+      setVisibleEntries((current) => [...current, ...page.entries]);
+      setMoreAvailable(page.hasMore);
+    } catch (error) {
+      setLoadError(error instanceof Error ? error.message : "Could not load more albums.");
+    } finally {
+      setLoadingMore(false);
+    }
+  }
 
   if (entries.length === 0) {
     return (
-      <div className="flex w-full max-w-2xl flex-col items-center gap-[8px] rounded-xl border border-dashed border-border bg-surface py-[28px] text-center">
+      <div className="flex w-full flex-col items-center gap-[8px] rounded-xl border border-dashed border-border bg-surface py-[28px] text-center">
         <div className="relative mb-[10px] h-[52px] w-[52px] rounded-full bg-accent">
           <div className="absolute left-[16px] top-[8px] h-[20px] w-[20px] rounded-full bg-canvas" />
         </div>
@@ -47,8 +74,8 @@ export function ProfileGrid({
 
   return (
     <>
-      <div className="grid w-full max-w-2xl grid-cols-4 gap-[8px] sm:grid-cols-5 md:grid-cols-8">
-        {entries.map((entry) => (
+      <div className="grid w-full grid-cols-5 gap-[6px] sm:grid-cols-8 sm:gap-[10px] lg:grid-cols-10 2xl:grid-cols-12">
+        {visibleEntries.map((entry) => (
           <button
             key={entry.ratingId}
             type="button"
@@ -61,6 +88,7 @@ export function ProfileGrid({
               <img
                 src={entry.coverUrl}
                 alt={`${entry.title} by ${entry.artist}`}
+                loading="lazy"
                 className="h-full w-full object-cover"
               />
             ) : (
@@ -78,6 +106,24 @@ export function ProfileGrid({
           </button>
         ))}
       </div>
+
+      {(moreAvailable || loadError) && (
+        <div className="flex w-full flex-col items-center gap-[8px] py-[8px]">
+          <button
+            type="button"
+            onClick={loadMore}
+            disabled={loadingMore}
+            className="rounded-full border border-border px-[18px] py-[9px] text-[13px] font-semibold text-text-secondary hover:border-accent hover:text-text-primary disabled:opacity-60"
+          >
+            {loadingMore ? "Loading albums…" : "Show more albums"}
+          </button>
+          {loadError && (
+            <p role="alert" className="text-[12px] text-text-muted">
+              {loadError}
+            </p>
+          )}
+        </div>
+      )}
 
       {openRatingId &&
         (readOnly ? (

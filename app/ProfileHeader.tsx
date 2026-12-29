@@ -15,7 +15,7 @@ export function ProfileHeader({
   stats: RatingStats;
 }) {
   return (
-    <div className="flex w-full max-w-2xl flex-wrap items-center gap-[18px]">
+    <div className="flex w-full flex-wrap items-center gap-[18px]">
       <Avatar avatarUrl={avatarUrl} username={username} size={64} />
 
       <div className="flex flex-1 flex-wrap items-center justify-between gap-[18px]">

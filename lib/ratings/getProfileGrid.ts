@@ -28,7 +28,12 @@ type RatingRow = {
 
 export async function getProfileGrid(
   userId: string,
-  { supabase, sortBy = "newest" }: { supabase: SupabaseClient; sortBy?: SortBy }
+  {
+    supabase,
+    sortBy = "newest",
+    limit = 40,
+    offset = 0,
+  }: { supabase: SupabaseClient; sortBy?: SortBy; limit?: number; offset?: number }
 ): Promise<GridEntry[]> {
   let query = supabase
     .from("ratings")
@@ -41,7 +46,7 @@ export async function getProfileGrid(
     ? query.order("score", { ascending: false }).order("created_at", { ascending: false })
     : query.order("created_at", { ascending: false });
 
-  const { data, error } = await query.limit(40);
+  const { data, error } = await query.range(offset, offset + limit - 1);
 
   if (error) {
     throw new Error(`Could not load profile grid: ${error.message}`);
