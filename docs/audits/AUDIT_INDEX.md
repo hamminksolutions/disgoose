@@ -28,6 +28,7 @@ This is a repository and configuration audit. Read-only Vercel deployment metada
 | [13_OPEN_DECISIONS.md](13_OPEN_DECISIONS.md) | Product and operational decisions | Complete |
 | [14_REMEDIATION_STATUS.md](14_REMEDIATION_STATUS.md) | Applied fixes, verification and remaining blockers | Original remediation snapshot; later changes linked |
 | [15_RELEASE_READINESS_2026-12-28.md](15_RELEASE_READINESS_2026-12-28.md) | Current operational work for the existing app | Active checklist; no new product features |
+| [16_COMPETITIVE_PRODUCT_GAP_ANALYSIS.md](16_COMPETITIVE_PRODUCT_GAP_ANALYSIS.md) | Competitor feature patterns and prioritized product opportunities | Complete; first-party sources |
 | [MODEL_SELECTION.md](MODEL_SELECTION.md) | Coding model recommendation | Complete; current official sources checked |
 
 ## Check results
