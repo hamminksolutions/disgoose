@@ -8,7 +8,12 @@ export function artistNameMatch(query: string, name: string): number {
   const term = normalizeSearchText(query);
   const words = normalizeSearchText(name);
   if (!term || !words) return 0;
-  if (term === words) return term.includes(" ") ? 3 : 2;
+  if (term === words) {
+    // A one-letter final token is usually an in-progress prefix ("frank o"),
+    // so a fuller matching name such as Frank Ocean can win on popularity.
+    const lastToken = term.split(" ").at(-1) ?? "";
+    return term.includes(" ") ? (lastToken.length === 1 ? 2 : 3) : 2;
+  }
   if (term.length < 3 || /^(a|an|the|of|and)$/.test(term)) return 0;
   if (!term.includes(" ")) {
     const tokens = words.split(" ");

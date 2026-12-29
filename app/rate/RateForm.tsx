@@ -59,7 +59,7 @@ export function RateForm() {
   const [query, setQuery] = useState("");
   const [isSearching, setIsSearching] = useState(false);
   const [searchFailed, setSearchFailed] = useState(false);
-  const [searchPartial, setSearchPartial] = useState<"popular" | "cached" | null>(null);
+  const [searchPartial, setSearchPartial] = useState<"popular" | "cached" | "unavailable" | null>(null);
   const [results, setResults] = useState<Album[] | null>(null);
   const [artists, setArtists] = useState<Artist[]>([]);
   const [activeArtist, setActiveArtist] = useState<Artist | null>(null);
@@ -183,7 +183,8 @@ export function RateForm() {
       const body = await res.json();
       if (searchRequestRef.current === controller && !activeArtistRef.current) {
         setResults(body.albums as Album[]);
-        setSearchPartial(body.partial === "popular" || body.partial === "cached" ? body.partial : null);
+        setSearchPartial(body.partial === "popular" || body.partial === "cached" || body.partial === "unavailable"
+          ? body.partial : null);
         const suggestions = (body.artists ?? []) as Artist[];
         setArtists((existing) => existing.length ? existing : suggestions);
         const exact = suggestions.find((artist) => normalizeSearchText(artist.name) === normalizeSearchText(q));
@@ -304,8 +305,9 @@ export function RateForm() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           maxLength={200}
+          aria-label="Search albums or artists"
           placeholder="Search for an album…"
-          className="flex-1 rounded-md border border-border bg-canvas px-[12px] py-[10px] text-[14px] text-text-primary outline-none focus:border-border-strong"
+          className="flex-1 rounded-md border border-border bg-canvas px-[12px] py-[10px] text-[14px] text-text-primary outline-none focus:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         />
         <button
           type="submit"
@@ -315,8 +317,11 @@ export function RateForm() {
         </button>
       </form>
 
-      {isSearching && <p className="text-[13px] text-text-muted">Searching…</p>}
-      {isFindingArtists && <p className="text-[13px] text-text-muted">Finding artists…</p>}
+      {(isSearching || isFindingArtists) && (
+        <p className="text-[13px] text-text-muted" role="status" aria-live="polite">
+          {isFindingArtists ? "Finding artists…" : "Searching…"}
+        </p>
+      )}
 
       {artists.length > 0 && (
         <div className="flex flex-col gap-[7px]">
@@ -330,8 +335,18 @@ export function RateForm() {
               </button>
             ))}
           </div>
-          {artistSearchPartial && <p className="text-[12px] text-text-muted">More artists may be available later.</p>}
+          {artistSearchPartial && <p className="text-[12px] text-text-muted">More artists may be available; search again to retry.</p>}
         </div>
+      )}
+
+      {artistSearchPartial && artists.length === 0 && !isFindingArtists && (
+        <p className="text-[12px] text-text-muted" role="status" aria-live="polite">
+          Artist search is temporarily limited. Try again shortly.{" "}
+          <button type="button" className="text-accent underline underline-offset-2"
+            onClick={() => void loadArtists(query.trim(), searchTokenRef.current)}>
+            Retry artist search
+          </button>
+        </p>
       )}
 
       {activeArtist && <p className="text-[13px] text-text-muted" role="status">
@@ -343,7 +358,7 @@ export function RateForm() {
       </button>}
 
       {searchFailed && (
-        <div className="flex items-center justify-between rounded-md border border-border bg-surface px-[12px] py-[10px]">
+        <div className="flex items-center justify-between rounded-md border border-border bg-surface px-[12px] py-[10px]" role="alert">
           <p className="text-[13px] text-text-secondary">
             {artists.length ? "Album results are unavailable. Choose an artist or retry."
               : isFindingArtists ? "Album results are unavailable. Looking for artists…" : "Couldn&apos;t search right now."}
@@ -358,14 +373,17 @@ export function RateForm() {
         </div>
       )}
 
-      {!isSearching && !searchFailed && !loadingDiscography && !discographyFailed && results !== null && results.length === 0 && (
+      {!isSearching && !searchFailed && searchPartial !== "unavailable" && !loadingDiscography && !discographyFailed && results !== null && results.length === 0 && (
         <p className="text-[13px] text-text-muted">{activeArtist ? `No albums found for ${activeArtist.name}.` : `No albums found for “${query}”.`}</p>
       )}
 
       {!isSearching && !searchFailed && searchPartial && (
         <p className="text-[13px] text-text-muted" role="status">
-          {searchPartial === "popular" ? "Showing popular albums by matching artists." : "Showing albums already in Disgoose."}
-          {" Search again to check for more."}
+          {searchPartial === "popular" ? "Showing popular albums by matching artists."
+            : searchPartial === "cached" ? "Showing albums already in Disgoose."
+              : "Search sources are temporarily unavailable."}
+          {searchPartial !== "unavailable" && " Search again to check for more."}
+          {searchPartial === "unavailable" && " Please try again shortly."}
         </p>
       )}
 

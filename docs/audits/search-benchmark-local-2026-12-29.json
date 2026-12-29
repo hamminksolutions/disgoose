@@ -1,0 +1,1435 @@
+{
+  "measuredAt": "2026-12-29T08:25:44.891Z",
+  "baseUrl": "http://127.0.0.1:3000",
+  "caseCount": 43,
+  "gapMs": 1100,
+  "timeoutMs": 20000,
+  "notes": [
+    "First pass may be prewarmed; repeat is warm only if the cache survived.",
+    "Client timing includes network and JSON transfer, not browser paint or image loading.",
+    "Stored cover URL count does not prove that the browser loaded the image.",
+    "Cache-hit ratio is unavailable because the API does not expose a cache-hit signal."
+  ],
+  "passes": [
+    {
+      "name": "first",
+      "summary": {
+        "requests": 43,
+        "httpErrors": 0,
+        "expectationsPassed": 42,
+        "clientP50Ms": 1849,
+        "clientP95Ms": 1881,
+        "serverP50Ms": 1826,
+        "serverP95Ms": 1845,
+        "partialResponses": 43,
+        "duplicateIds": 0,
+        "storedCoverUrls": 46,
+        "returnedAlbums": 46
+      },
+      "rows": [
+        {
+          "query": "jackson",
+          "mode": "artists",
+          "status": 200,
+          "durationMs": 1251,
+          "serverMs": null,
+          "partial": true,
+          "resultCount": 3,
+          "duplicateIds": 0,
+          "coverUrls": 0,
+          "ranks": {
+            "f27ec8db-af05-4f36-916e-3d57f91ecf5e": 1,
+            "6be2828f-6c0d-4059-99d4-fa18acf1a296": 3
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "frank",
+          "mode": "artists",
+          "status": 200,
+          "durationMs": 1245,
+          "serverMs": null,
+          "partial": true,
+          "resultCount": 4,
+          "duplicateIds": 0,
+          "coverUrls": 0,
+          "ranks": {
+            "e520459c-dff4-491d-a6e4-c97be35e0044": 1,
+            "197450cd-0124-4164-b723-3c22dd16494d": 2,
+            "e20747e7-55a4-452e-8766-7b985585082d": 3
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "frank o",
+          "mode": "artists",
+          "status": 200,
+          "durationMs": 1233,
+          "serverMs": null,
+          "partial": true,
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 0,
+          "ranks": {
+            "e520459c-dff4-491d-a6e4-c97be35e0044": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "smith",
+          "mode": "artists",
+          "status": 200,
+          "durationMs": 1234,
+          "serverMs": null,
+          "partial": true,
+          "resultCount": 3,
+          "duplicateIds": 0,
+          "coverUrls": 0,
+          "ranks": {
+            "40f5d9e4-2de7-4f2d-ad41-e31a9a9fea27": 1,
+            "03ad1736-b7c9-412a-b442-82536d63a5c4": 2
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "tame",
+          "mode": "artists",
+          "status": 200,
+          "durationMs": 1230,
+          "serverMs": null,
+          "partial": true,
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 0,
+          "ranks": {
+            "63aa26c3-d59b-4da4-84ac-716b54f1ef4d": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "impala",
+          "mode": "artists",
+          "status": 200,
+          "durationMs": 1258,
+          "serverMs": null,
+          "partial": true,
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 0,
+          "ranks": {
+            "63aa26c3-d59b-4da4-84ac-716b54f1ef4d": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "neptunes",
+          "mode": "artists",
+          "status": 200,
+          "durationMs": 1262,
+          "serverMs": null,
+          "partial": true,
+          "resultCount": 0,
+          "duplicateIds": 0,
+          "coverUrls": 0,
+          "ranks": {
+            "253bfe58-d68a-4f96-9b7a-70d977cbf66d": 0
+          },
+          "passed": false,
+          "error": null
+        },
+        {
+          "query": "radiohead",
+          "mode": "artists",
+          "status": 200,
+          "durationMs": 1256,
+          "serverMs": null,
+          "partial": true,
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 0,
+          "ranks": {
+            "a74b1b7f-71a5-4011-9441-d0b5e4122711": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "bjork",
+          "mode": "artists",
+          "status": 200,
+          "durationMs": 1238,
+          "serverMs": null,
+          "partial": true,
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 0,
+          "ranks": {
+            "87c5dedd-371d-4a53-9f7f-80522fb7f3cb": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "nina s",
+          "mode": "artists",
+          "status": 200,
+          "durationMs": 1234,
+          "serverMs": null,
+          "partial": true,
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 0,
+          "ranks": {
+            "2944824d-4c26-476f-a981-be849081942f": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "king gizzard",
+          "mode": "artists",
+          "status": 200,
+          "durationMs": 1249,
+          "serverMs": null,
+          "partial": true,
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 0,
+          "ranks": {
+            "f58384a4-2ad2-4f24-89c5-c7b74ae1cce7": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "rosalia",
+          "mode": "artists",
+          "status": 200,
+          "durationMs": 1238,
+          "serverMs": null,
+          "partial": true,
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 0,
+          "ranks": {
+            "25f3abd9-63b5-471a-bd25-feb9672dfa11": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "sigur ros",
+          "mode": "artists",
+          "status": 200,
+          "durationMs": 1247,
+          "serverMs": null,
+          "partial": true,
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 0,
+          "ranks": {
+            "f6f2326f-6b25-4170-b89d-e235b25508e8": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "thriller",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1866,
+          "serverMs": 1826.7,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "f32fab67-77dd-3937-addc-9062e28e4c37": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "currents",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1849,
+          "serverMs": 1825.8,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "08aa7a6c-3e43-4459-87b2-e47faf3a088a": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "the slow rush",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1870,
+          "serverMs": 1832.9,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "c6fc678e-e987-45c5-811c-e2bd09c8b902": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "ok computer",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1863,
+          "serverMs": 1825.5,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "b1392450-e666-3926-a536-22c65f834433": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "blonde frank ocean",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1850,
+          "serverMs": 1826.7,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "0da340a0-6ad7-4fc2-a272-6f94393a7831": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "channel orange",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1858,
+          "serverMs": 1822.5,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "f8f4167d-897c-4b25-a171-638374d1dfa4": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "the queen is dead",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1877,
+          "serverMs": 1837.3,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "d8dde278-482c-3cc8-a530-fea70476f3a5": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "in rainbows",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1872,
+          "serverMs": 1832.1,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "6e335887-60ba-38f0-95af-fae7774336bf": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "nevermind nirvana",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1839,
+          "serverMs": 1812.9,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "1b022e01-4da6-387b-8658-8678046e4cef": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "abbey road",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1844,
+          "serverMs": 1823.1,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "9162580e-5df4-32de-80cc-f45a8d8a9b1d": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "kind of blue miles davis",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1848,
+          "serverMs": 1818.6,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "8e8a594f-2175-38c7-a871-abb68ec363e7": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "to pimp a butterfly",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1881,
+          "serverMs": 1846.9,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "d9103c72-3807-4378-9ce7-b6f3e8fdd547": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "discovery daft punk",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1876,
+          "serverMs": 1834.2,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "48117b90-a16e-34ca-a514-19c702df1158": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "random access memories",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1869,
+          "serverMs": 1827.8,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "aa997ea0-2936-40bd-884d-3af8a0e064dc": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "back to black",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1871,
+          "serverMs": 1828.7,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "6eac2e57-ee50-36f8-b0c4-c4c847a2c098": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "rumours fleetwood mac",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1856,
+          "serverMs": 1832.2,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "416bb5e5-c7d1-3977-8fd7-7c9daf6c2be6": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "dark side of the moon",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1881,
+          "serverMs": 1835.6,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "f5093c06-23e3-404f-aeaa-40f72885ee3a": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "hounds of love",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1860,
+          "serverMs": 1823.2,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "017f2a37-a78f-3578-9611-fa40408e5d90": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "homogenic bjork",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1859,
+          "serverMs": 1827,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "810272e0-aef1-3d85-b2d3-e512e87fc38c": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "21 adele",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1845,
+          "serverMs": 1819.9,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "e4174758-d333-4a8e-a31f-dd0edd51518e": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "1989 taylor swift",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1864,
+          "serverMs": 1825.7,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "4d9ec1c2-58ec-48a4-aa0a-916718adead0": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "tame",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1141,
+          "serverMs": 1120.3,
+          "partial": "popular",
+          "resultCount": 5,
+          "duplicateIds": 0,
+          "coverUrls": 5,
+          "ranks": {
+            "08aa7a6c-3e43-4459-87b2-e47faf3a088a": 1,
+            "c6fc678e-e987-45c5-811c-e2bd09c8b902": 2
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "impala",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1169,
+          "serverMs": 1125.4,
+          "partial": "popular",
+          "resultCount": 5,
+          "duplicateIds": 0,
+          "coverUrls": 5,
+          "ranks": {
+            "08aa7a6c-3e43-4459-87b2-e47faf3a088a": 1,
+            "c6fc678e-e987-45c5-811c-e2bd09c8b902": 2
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "the smiths",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1173,
+          "serverMs": 1132.5,
+          "partial": "popular",
+          "resultCount": 3,
+          "duplicateIds": 0,
+          "coverUrls": 3,
+          "ranks": {
+            "d8dde278-482c-3cc8-a530-fea70476f3a5": 2
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "radiohead",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1144,
+          "serverMs": 1122.2,
+          "partial": "popular",
+          "resultCount": 8,
+          "duplicateIds": 0,
+          "coverUrls": 8,
+          "ranks": {
+            "b1392450-e666-3926-a536-22c65f834433": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "loveless my bloody valentine",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1860,
+          "serverMs": 1819.7,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "cb76227e-3ac0-3002-9a10-615a5b73cc59": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "ágætis byrjun",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1855,
+          "serverMs": 1832.7,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "62b427b8-1c52-34e7-b250-da2aa3e44860": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "pink moon",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1882,
+          "serverMs": 1842,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "740ec10a-e887-38a6-a04d-fe2069c9e2a7": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "69 love songs",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1868,
+          "serverMs": 1824,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "5dfac852-1aed-35b2-93b6-e8f9c93fe521": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "zzqvzx-disgoose-no-result",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1868,
+          "serverMs": 1845.2,
+          "partial": "unavailable",
+          "resultCount": 0,
+          "duplicateIds": 0,
+          "coverUrls": 0,
+          "ranks": {},
+          "passed": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "name": "repeat",
+      "summary": {
+        "requests": 43,
+        "httpErrors": 0,
+        "expectationsPassed": 42,
+        "clientP50Ms": 1842,
+        "clientP95Ms": 1873,
+        "serverP50Ms": 1822,
+        "serverP95Ms": 1836,
+        "partialResponses": 43,
+        "duplicateIds": 0,
+        "storedCoverUrls": 46,
+        "returnedAlbums": 46
+      },
+      "rows": [
+        {
+          "query": "jackson",
+          "mode": "artists",
+          "status": 200,
+          "durationMs": 1245,
+          "serverMs": null,
+          "partial": true,
+          "resultCount": 3,
+          "duplicateIds": 0,
+          "coverUrls": 0,
+          "ranks": {
+            "f27ec8db-af05-4f36-916e-3d57f91ecf5e": 1,
+            "6be2828f-6c0d-4059-99d4-fa18acf1a296": 3
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "frank",
+          "mode": "artists",
+          "status": 200,
+          "durationMs": 1259,
+          "serverMs": null,
+          "partial": true,
+          "resultCount": 4,
+          "duplicateIds": 0,
+          "coverUrls": 0,
+          "ranks": {
+            "e520459c-dff4-491d-a6e4-c97be35e0044": 1,
+            "197450cd-0124-4164-b723-3c22dd16494d": 2,
+            "e20747e7-55a4-452e-8766-7b985585082d": 3
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "frank o",
+          "mode": "artists",
+          "status": 200,
+          "durationMs": 1248,
+          "serverMs": null,
+          "partial": true,
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 0,
+          "ranks": {
+            "e520459c-dff4-491d-a6e4-c97be35e0044": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "smith",
+          "mode": "artists",
+          "status": 200,
+          "durationMs": 1250,
+          "serverMs": null,
+          "partial": true,
+          "resultCount": 3,
+          "duplicateIds": 0,
+          "coverUrls": 0,
+          "ranks": {
+            "40f5d9e4-2de7-4f2d-ad41-e31a9a9fea27": 1,
+            "03ad1736-b7c9-412a-b442-82536d63a5c4": 2
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "tame",
+          "mode": "artists",
+          "status": 200,
+          "durationMs": 1251,
+          "serverMs": null,
+          "partial": true,
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 0,
+          "ranks": {
+            "63aa26c3-d59b-4da4-84ac-716b54f1ef4d": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "impala",
+          "mode": "artists",
+          "status": 200,
+          "durationMs": 1261,
+          "serverMs": null,
+          "partial": true,
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 0,
+          "ranks": {
+            "63aa26c3-d59b-4da4-84ac-716b54f1ef4d": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "neptunes",
+          "mode": "artists",
+          "status": 200,
+          "durationMs": 1263,
+          "serverMs": null,
+          "partial": true,
+          "resultCount": 0,
+          "duplicateIds": 0,
+          "coverUrls": 0,
+          "ranks": {
+            "253bfe58-d68a-4f96-9b7a-70d977cbf66d": 0
+          },
+          "passed": false,
+          "error": null
+        },
+        {
+          "query": "radiohead",
+          "mode": "artists",
+          "status": 200,
+          "durationMs": 1258,
+          "serverMs": null,
+          "partial": true,
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 0,
+          "ranks": {
+            "a74b1b7f-71a5-4011-9441-d0b5e4122711": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "bjork",
+          "mode": "artists",
+          "status": 200,
+          "durationMs": 1237,
+          "serverMs": null,
+          "partial": true,
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 0,
+          "ranks": {
+            "87c5dedd-371d-4a53-9f7f-80522fb7f3cb": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "nina s",
+          "mode": "artists",
+          "status": 200,
+          "durationMs": 1259,
+          "serverMs": null,
+          "partial": true,
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 0,
+          "ranks": {
+            "2944824d-4c26-476f-a981-be849081942f": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "king gizzard",
+          "mode": "artists",
+          "status": 200,
+          "durationMs": 1249,
+          "serverMs": null,
+          "partial": true,
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 0,
+          "ranks": {
+            "f58384a4-2ad2-4f24-89c5-c7b74ae1cce7": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "rosalia",
+          "mode": "artists",
+          "status": 200,
+          "durationMs": 1229,
+          "serverMs": null,
+          "partial": true,
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 0,
+          "ranks": {
+            "25f3abd9-63b5-471a-bd25-feb9672dfa11": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "sigur ros",
+          "mode": "artists",
+          "status": 200,
+          "durationMs": 1266,
+          "serverMs": null,
+          "partial": true,
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 0,
+          "ranks": {
+            "f6f2326f-6b25-4170-b89d-e235b25508e8": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "thriller",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1849,
+          "serverMs": 1821.5,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "f32fab67-77dd-3937-addc-9062e28e4c37": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "currents",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1861,
+          "serverMs": 1820.5,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "08aa7a6c-3e43-4459-87b2-e47faf3a088a": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "the slow rush",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1836,
+          "serverMs": 1814.6,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "c6fc678e-e987-45c5-811c-e2bd09c8b902": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "ok computer",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1843,
+          "serverMs": 1820,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "b1392450-e666-3926-a536-22c65f834433": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "blonde frank ocean",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1843,
+          "serverMs": 1821.9,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "0da340a0-6ad7-4fc2-a272-6f94393a7831": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "channel orange",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1853,
+          "serverMs": 1821.5,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "f8f4167d-897c-4b25-a171-638374d1dfa4": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "the queen is dead",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1881,
+          "serverMs": 1838.7,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "d8dde278-482c-3cc8-a530-fea70476f3a5": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "in rainbows",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1869,
+          "serverMs": 1821.8,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "6e335887-60ba-38f0-95af-fae7774336bf": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "nevermind nirvana",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1856,
+          "serverMs": 1815.2,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "1b022e01-4da6-387b-8658-8678046e4cef": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "abbey road",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1858,
+          "serverMs": 1831,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "9162580e-5df4-32de-80cc-f45a8d8a9b1d": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "kind of blue miles davis",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1865,
+          "serverMs": 1822.2,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "8e8a594f-2175-38c7-a871-abb68ec363e7": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "to pimp a butterfly",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1860,
+          "serverMs": 1835.8,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "d9103c72-3807-4378-9ce7-b6f3e8fdd547": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "discovery daft punk",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1863,
+          "serverMs": 1818.4,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "48117b90-a16e-34ca-a514-19c702df1158": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "random access memories",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1873,
+          "serverMs": 1821.6,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "aa997ea0-2936-40bd-884d-3af8a0e064dc": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "back to black",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1839,
+          "serverMs": 1817.6,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "6eac2e57-ee50-36f8-b0c4-c4c847a2c098": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "rumours fleetwood mac",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1842,
+          "serverMs": 1820.4,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "416bb5e5-c7d1-3977-8fd7-7c9daf6c2be6": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "dark side of the moon",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1858,
+          "serverMs": 1830.6,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "f5093c06-23e3-404f-aeaa-40f72885ee3a": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "hounds of love",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1842,
+          "serverMs": 1818.9,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "017f2a37-a78f-3578-9611-fa40408e5d90": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "homogenic bjork",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1862,
+          "serverMs": 1829,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "810272e0-aef1-3d85-b2d3-e512e87fc38c": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "21 adele",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1857,
+          "serverMs": 1826.8,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "e4174758-d333-4a8e-a31f-dd0edd51518e": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "1989 taylor swift",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1871,
+          "serverMs": 1827.2,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "4d9ec1c2-58ec-48a4-aa0a-916718adead0": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "tame",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1153,
+          "serverMs": 1125.3,
+          "partial": "popular",
+          "resultCount": 5,
+          "duplicateIds": 0,
+          "coverUrls": 5,
+          "ranks": {
+            "08aa7a6c-3e43-4459-87b2-e47faf3a088a": 1,
+            "c6fc678e-e987-45c5-811c-e2bd09c8b902": 2
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "impala",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1154,
+          "serverMs": 1123.3,
+          "partial": "popular",
+          "resultCount": 5,
+          "duplicateIds": 0,
+          "coverUrls": 5,
+          "ranks": {
+            "08aa7a6c-3e43-4459-87b2-e47faf3a088a": 1,
+            "c6fc678e-e987-45c5-811c-e2bd09c8b902": 2
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "the smiths",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1166,
+          "serverMs": 1131,
+          "partial": "popular",
+          "resultCount": 3,
+          "duplicateIds": 0,
+          "coverUrls": 3,
+          "ranks": {
+            "d8dde278-482c-3cc8-a530-fea70476f3a5": 2
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "radiohead",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1180,
+          "serverMs": 1139,
+          "partial": "popular",
+          "resultCount": 8,
+          "duplicateIds": 0,
+          "coverUrls": 8,
+          "ranks": {
+            "b1392450-e666-3926-a536-22c65f834433": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "loveless my bloody valentine",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1836,
+          "serverMs": 1815.8,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "cb76227e-3ac0-3002-9a10-615a5b73cc59": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "ágætis byrjun",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1858,
+          "serverMs": 1817.5,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "62b427b8-1c52-34e7-b250-da2aa3e44860": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "pink moon",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1859,
+          "serverMs": 1824.2,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "740ec10a-e887-38a6-a04d-fe2069c9e2a7": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "69 love songs",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1880,
+          "serverMs": 1835,
+          "partial": "popular",
+          "resultCount": 1,
+          "duplicateIds": 0,
+          "coverUrls": 1,
+          "ranks": {
+            "5dfac852-1aed-35b2-93b6-e8f9c93fe521": 1
+          },
+          "passed": true,
+          "error": null
+        },
+        {
+          "query": "zzqvzx-disgoose-no-result",
+          "mode": "albums",
+          "status": 200,
+          "durationMs": 1860,
+          "serverMs": 1836.3,
+          "partial": "unavailable",
+          "resultCount": 0,
+          "duplicateIds": 0,
+          "coverUrls": 0,
+          "ranks": {},
+          "passed": true,
+          "error": null
+        }
+      ]
+    }
+  ]
+}

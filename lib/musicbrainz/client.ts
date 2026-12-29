@@ -1,4 +1,4 @@
-import type { ArtistWithAlbums, createListenBrainzClient } from "./listenBrainz";
+import type { ArtistWithAlbums, PopularAlbumHint, createListenBrainzClient } from "./listenBrainz";
 import { artistNameMatch, normalizeSearchText as normalize } from "./relevance";
 
 const USER_AGENT = "Disgoose/0.1 (contact: https://disgoose.vercel.app)";
@@ -146,6 +146,7 @@ function rankSearchResults(raw: RawReleaseGroup[], query: string, popularity?: {
   albums: ReadonlyMap<string, number>;
   albumPlays: ReadonlyMap<string, number>;
   chart: ReadonlyMap<string, number>;
+  chartAlbums: ReadonlyMap<string, number>;
 }): ReleaseGroupResult[] {
   const normalizedQuery = normalize(query);
   const artistSpecificity = (group: RawReleaseGroup) => Math.max(0,
@@ -159,6 +160,13 @@ function rankSearchResults(raw: RawReleaseGroup[], query: string, popularity?: {
     .sort((a, b) => {
       const aSpecificity = artistSpecificity(a);
       const bSpecificity = artistSpecificity(b);
+
+      // Canonical albums known to match this title or artist query should be
+      // considered before generic exact-name collisions from the catalog.
+      const chartAlbumDiff = (popularity?.chartAlbums.get(b.id) ?? 0) -
+        (popularity?.chartAlbums.get(a.id) ?? 0);
+      if (chartAlbumDiff !== 0) return chartAlbumDiff;
+
       if (normalizedQuery.includes(" ") || !aSpecificity || !bSpecificity) {
         const exactArtistDiff = Number(hasExactArtistMatch(query, b)) - Number(hasExactArtistMatch(query, a));
         if (exactArtistDiff !== 0) return exactArtistDiff;
@@ -169,15 +177,16 @@ function rankSearchResults(raw: RawReleaseGroup[], query: string, popularity?: {
       if (exactCombinedDiff !== 0) return exactCombinedDiff;
 
       const exactTitleDiff = Number(titleMatchRank(query, b) === 4) - Number(titleMatchRank(query, a) === 4);
-      if (!popularity?.chart.size && exactTitleDiff !== 0) return exactTitleDiff;
+      if (!popularity?.chart.size && !aSpecificity && !bSpecificity && exactTitleDiff !== 0) return exactTitleDiff;
       if (aSpecificity !== bSpecificity) return bSpecificity - aSpecificity;
-      if (exactTitleDiff !== 0) return exactTitleDiff;
       if (aSpecificity > 0) {
         const listenersDiff = artistPopularity(b, popularity?.artists) - artistPopularity(a, popularity?.artists);
         if (listenersDiff !== 0) return listenersDiff;
         const chartDiff = artistPopularity(b, popularity?.chart) - artistPopularity(a, popularity?.chart);
         if (chartDiff !== 0) return chartDiff;
       }
+
+      if (exactTitleDiff !== 0) return exactTitleDiff;
 
       const combinedDiff = combinedMatchRank(query, b) - combinedMatchRank(query, a);
       if (combinedDiff !== 0) return combinedDiff;
@@ -193,8 +202,10 @@ function rankSearchResults(raw: RawReleaseGroup[], query: string, popularity?: {
 
       const albumListenersDiff = (popularity?.albums.get(b.id) ?? 0) - (popularity?.albums.get(a.id) ?? 0);
       if (albumListenersDiff !== 0) return albumListenersDiff;
-      const chartAlbumDiff = (popularity?.albumPlays.get(b.id) ?? 0) - (popularity?.albumPlays.get(a.id) ?? 0);
-      if (chartAlbumDiff !== 0) return chartAlbumDiff;
+      const albumPlaysDiff = (popularity?.albumPlays.get(b.id) ?? 0) - (popularity?.albumPlays.get(a.id) ?? 0);
+      if (albumPlaysDiff !== 0) return albumPlaysDiff;
+
+      if (exactTitleDiff !== 0) return exactTitleDiff;
 
       const scoreDiff = (b.score ?? 0) - (a.score ?? 0);
       return scoreDiff;
@@ -227,7 +238,7 @@ function escapeLucenePhrase(query: string): string {
   return query.replace(/[+\-&|!(){}\[\]^"~*?:\\/]/g, "\\$&");
 }
 
-function buildReleaseGroupQuery(query: string, artists: ArtistWithAlbums[]): string {
+function buildReleaseGroupQuery(query: string, artists: ArtistWithAlbums[], albumHints: PopularAlbumHint[]): string {
   const phrase = `"${escapeLucenePhrase(query.trim())}"`;
   const fields = ["releasegroup", "artistname", "creditname"];
   const clauses = [`(${fields.map((field) => `${field}:${phrase}`).join(" OR ")})`];
@@ -251,6 +262,7 @@ function buildReleaseGroupQuery(query: string, artists: ArtistWithAlbums[]): str
     clauses.push(`arid:${id}`);
     for (const album of albums.slice(0, 4)) clauses.push(`rgid:${album.id}^20`);
   }
+  for (const album of albumHints) clauses.push(`rgid:${album.id}^20`);
   return `(${clauses.join(" OR ")}) AND status:official AND (primarytype:album OR primarytype:ep)`;
 }
 
@@ -267,9 +279,9 @@ export function createMusicBrainzClient(fetchImpl: typeof fetch) {
     return response.json() as Promise<T>;
   }
 
-  async function searchReleaseGroups(query: string, artists: ArtistWithAlbums[]): Promise<RawReleaseGroup[]> {
+  async function searchReleaseGroups(query: string, artists: ArtistWithAlbums[], albumHints: PopularAlbumHint[]): Promise<RawReleaseGroup[]> {
     const params = new URLSearchParams({
-      query: buildReleaseGroupQuery(query, artists),
+      query: buildReleaseGroupQuery(query, artists, albumHints),
       fmt: "json",
       limit: String(CANDIDATE_LIMIT),
     });
@@ -313,8 +325,9 @@ export function createMusicBrainzClient(fetchImpl: typeof fetch) {
         total: count };
     },
     async searchReleaseGroups(query: string, artists: ArtistWithAlbums[] = [],
-      listenBrainz?: Pick<ReturnType<typeof createListenBrainzClient>, "listenerCounts">): Promise<ReleaseGroupResult[]> {
-      const raw = await searchReleaseGroups(query, artists);
+      listenBrainz?: Pick<ReturnType<typeof createListenBrainzClient>, "listenerCounts">,
+      albumHints: PopularAlbumHint[] = []): Promise<ReleaseGroupResult[]> {
+      const raw = await searchReleaseGroups(query, artists, albumHints);
       const [artistListeners, albumListeners] = await Promise.all([
         listenBrainz?.listenerCounts("artist", [...artists.map(({ id }) => id), ...raw.flatMap(artistIds)]).catch(() => new Map<string, number>()),
         listenBrainz?.listenerCounts("release-group", raw.map(({ id }) => id)).catch(() => new Map<string, number>()),
@@ -326,6 +339,10 @@ export function createMusicBrainzClient(fetchImpl: typeof fetch) {
         albums: albumCounts,
         albumPlays: new Map(artists.flatMap(({ albums }) => albums.map(({ id, plays }) => [id, plays ?? 0] as const))),
         chart: new Map(artists.map(({ id, plays }) => [id, plays])),
+        chartAlbums: new Map([
+          ...artists.flatMap(({ albums }) => albums.map(({ id, plays }) => [id, plays ?? 0] as const)),
+          ...albumHints.map(({ id, plays }) => [id, plays] as const),
+        ]),
       });
     },
   };

@@ -11,6 +11,7 @@ const REVALIDATE_SECONDS = 86_400;
 export type PopularArtist = { id: string; name: string; plays: number };
 export type PopularAlbum = ReleaseGroupResult & { listeners: number; type: "Album" | "EP"; plays?: number };
 export type ArtistWithAlbums = PopularArtist & { albums: PopularAlbum[] };
+export type PopularAlbumHint = { id: string; title: string; artist: string; type: "Album" | "EP"; plays: number };
 
 export function selectPopularArtists(query: string, artists: PopularArtist[]): PopularArtist[] {
   const matching = artists.map((artist) => ({ artist, match: artistNameMatch(query, artist.name) }))
@@ -42,6 +43,26 @@ export function getPopularitySnapshot(query: string): ArtistWithAlbums[] {
     albums: snapshot.albums.filter(({ artistId }) => artistId === artist.id).slice(0, 8)
       .map(({ id, title, artist, type, plays }) => ({ id, title, artist, type: type as PopularAlbum["type"], listeners: 0, plays })),
   }));
+}
+
+/** Exact canonical album matches from the local chart help broad title searches. */
+export function getPopularAlbumHints(query: string): PopularAlbumHint[] {
+  const term = normalizeSearchText(query);
+  if (!term || term.length < 3) return [];
+  const withoutArticle = (value: string) => value.replace(/^the /, "");
+  return snapshot.albums
+    .filter((album) => {
+      const title = normalizeSearchText(album.title);
+      const combined = normalizeSearchText(`${album.title} ${album.artist}`);
+      const reverseCombined = normalizeSearchText(`${album.artist} ${album.title}`);
+      return title === term || withoutArticle(title) === term || title === `the ${term}` ||
+        combined === term || reverseCombined === term;
+    })
+    .sort((a, b) => b.plays - a.plays || a.id.localeCompare(b.id))
+    .slice(0, 10)
+    .map(({ id, title, artist, type, plays }) => ({
+      id, title, artist, type: type as PopularAlbumHint["type"], plays,
+    }));
 }
 
 export function createListenBrainzClient(fetchImpl: typeof fetch = (input, init) => fetch(input, init)) {

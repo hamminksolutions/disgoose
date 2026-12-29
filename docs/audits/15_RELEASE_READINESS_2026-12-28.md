@@ -13,3 +13,11 @@
 | P1 | Auth- en herstelinstellingen | Supabase productie meldt dat bescherming tegen gelekte wachtwoorden uitstaat. De beschikbare MCP biedt geen instelling om dit aan te passen. Eerdere backupcontrole vond geen fysieke backups en PITR uit voor beide projecten. | Schakel bescherming in via de Auth-beveiligingsinstellingen; verifieer een backupplan en maak een herstelbron beschikbaar vóór een herstelproef. |
 
 Zie de [zoekaudit](05_SEARCH_AND_API_AUDIT.md), [databaseaudit](06_DATABASE_AND_SECURITY_AUDIT.md), [kwaliteitspoorten](12_QUALITY_GATES.md) en [kostenaudit](10_COST_AND_SCALABILITY.md) voor de onderbouwing. GitHub-issues konden bij de vorige inspectie niet worden ingezien (`gh issue list` gaf HTTP 401); dit document claimt dus niet dat er buiten de repo geen tickets zijn.
+
+## Follow-up fixes, 29 december 2026
+
+- Lokale search fixes zijn gevalideerd: de volledige 43-case-set gaf 0 HTTP-fouten in beide passes en 42/43 verwachte resultaten. De enige resterende miss is `neptunes` tijdens een MusicBrainz-storing; de artiest staat niet in de lokale popularity snapshot. De fixes zijn lokaal en moeten nog naar GitHub/Vercel.
+- CI is gepind op Supabase CLI `2.110.0`; een nieuwe GitHub-run is nog nodig.
+- De lokale E2E-suite slaagde 9/9 inclusief reviewzichtbaarheid voor stranger/friend. Playwright bleef bij het afsluiten van de webserver hangen na de laatste test.
+- De app heeft nu een label voor de zoekinvoer, zichtbare toetsenbordfocus, live statusmeldingen, en een retry-pad bij tijdelijke artist-discovery-storing. Een volledige WCAG review is niet uitgevoerd.
+- Gelekte-wachtwoordcontrole blijft uit totdat een geauthenticeerde dashboard-sessie beschikbaar is, ondanks goedkeuring. Backups blijven open wegens plan/kosten en ontbrekende herstelbestemming; PITR is niet ingeschakeld. CAA rechten, Vercel accountkosten en routeproeven op staging met gecontroleerde testaccounts blijven ook open.

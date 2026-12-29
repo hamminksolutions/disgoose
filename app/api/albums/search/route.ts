@@ -2,7 +2,7 @@ import { after, NextRequest, NextResponse } from "next/server";
 import { unstable_cache } from "next/cache";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { createMusicBrainzClient } from "@/lib/musicbrainz/client";
-import { createListenBrainzClient, getPopularitySnapshot, interleavePopularAlbums, type ArtistWithAlbums } from "@/lib/musicbrainz/listenBrainz";
+import { createListenBrainzClient, getPopularAlbumHints, getPopularitySnapshot, interleavePopularAlbums, type ArtistWithAlbums } from "@/lib/musicbrainz/listenBrainz";
 import { createCoverArtClient } from "@/lib/musicbrainz/coverArtClient";
 import { createCoverArtMirror } from "@/lib/musicbrainz/coverArtMirror";
 import { createRateLimitedMusicBrainzFetch } from "@/lib/musicbrainz/rateLimitedFetch";
@@ -12,10 +12,10 @@ import { artistNameMatch, normalizeSearchText } from "@/lib/musicbrainz/relevanc
 const listenBrainz = createListenBrainzClient();
 
 const searchCatalog = unstable_cache(
-  async (query: string, artists: ArtistWithAlbums[]) => {
+  async (query: string, artists: ArtistWithAlbums[], albumHints: ReturnType<typeof getPopularAlbumHints>) => {
     const supabase = createAdminSupabaseClient();
     const musicbrainz = createMusicBrainzClient(createRateLimitedMusicBrainzFetch(fetch, { supabase }));
-    return musicbrainz.searchReleaseGroups(query, artists, listenBrainz);
+    return musicbrainz.searchReleaseGroups(query, artists, listenBrainz, albumHints);
   },
   ["album-search-popularity-v2"],
   { revalidate: 60 * 60 }
@@ -53,7 +53,8 @@ function classifySearchFailure(error: unknown): string {
 
 async function findSearchAlbums(query: string, supabase: ReturnType<typeof createAdminSupabaseClient>) {
   const artists = getPopularitySnapshot(query);
-  const lookup = searchCatalog(query, artists).then(
+  const albumHints = getPopularAlbumHints(query);
+  const lookup = searchCatalog(query, artists, albumHints).then(
     (results) => ({ results }),
     (error: unknown) => ({ error })
   );
@@ -81,7 +82,10 @@ async function findSearchAlbums(query: string, supabase: ReturnType<typeof creat
       artist: album.artist, listeners: 0, type: "Album" as const }] };
   });
   const missing = rankedArtists.filter(({ albums }) => !albums.length);
-  const popular = interleavePopularAlbums(rankedArtists).slice(0, 25);
+  const popular = [...new Map([...albumHints.map((album) => ({
+    ...album, listeners: 0,
+  })), ...interleavePopularAlbums(rankedArtists)].map((album) => [album.id, album] as const)).values()]
+    .slice(0, 25);
   if (missing.length && popular.length) {
     after(async () => {
       const recent = interleavePopularAlbums(await listenBrainz.discover(query, missing));
@@ -100,7 +104,16 @@ async function findSearchAlbums(query: string, supabase: ReturnType<typeof creat
     const recent = interleavePopularAlbums(await listenBrainz.discover(query, missing)).slice(0, 25);
     if (recent.length) return { albums: await prepareSearchResults(recent, { supabase }), partial: "popular" };
   }
-  return finish(outcome ?? await lookup);
+  if (!outcome) {
+    after(async () => {
+      const completed = await lookup;
+      if ("results" in completed && completed.results.length) {
+        await prepareSearchResults(completed.results, { supabase });
+      }
+    });
+    return { albums: [], partial: "unavailable" };
+  }
+  return finish(outcome);
 }
 
 export async function GET(request: NextRequest) {
@@ -126,7 +139,21 @@ export async function GET(request: NextRequest) {
       const local = getPopularitySnapshot(query).map(({ id, name, plays }) => ({ id, name, score: 0, listeners: plays }));
       let found: typeof local = [];
       let partial = false;
-      try { found = await searchArtists(query); } catch { partial = true; }
+      const lookup = searchArtists(query).then(
+        (results) => ({ results }),
+        () => ({ results: null })
+      );
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const outcome = await Promise.race([
+        lookup,
+        new Promise<null>((resolve) => { timer = setTimeout(() => resolve(null), 1_200); }),
+      ]);
+      clearTimeout(timer);
+      if (outcome?.results) found = outcome.results;
+      else {
+        partial = true;
+        if (!outcome) after(async () => { await lookup; });
+      }
       const ranked = [...new Map([...found, ...local].map((artist) => [artist.id, artist])).values()]
         .sort((a, b) => artistNameMatch(query, b.name) - artistNameMatch(query, a.name) ||
           b.listeners - a.listeners || b.score - a.score || a.name.localeCompare(b.name));
