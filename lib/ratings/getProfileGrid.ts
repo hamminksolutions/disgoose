@@ -4,6 +4,7 @@ import type { SortBy } from "./getAllRatings";
 
 export type GridEntry = {
   ratingId: string;
+  createdAt: string;
   score: number;
   listenMethod: ListenMethod;
   owned: boolean;
@@ -15,6 +16,7 @@ export type GridEntry = {
 
 type RatingRow = {
   id: string;
+  created_at: string;
   score: number;
   listen_method: ListenMethod;
   owned: boolean;
@@ -38,7 +40,7 @@ export async function getProfileGrid(
   let query = supabase
     .from("ratings")
     .select(
-      "id, score, listen_method, owned, albums ( mb_release_group_id, title, artist, cover_url )"
+      "id, created_at, score, listen_method, owned, albums ( mb_release_group_id, title, artist, cover_url )"
     )
     .eq("user_id", userId);
 
@@ -54,6 +56,7 @@ export async function getProfileGrid(
 
   return (data as unknown as RatingRow[]).map((row) => ({
     ratingId: row.id,
+    createdAt: row.created_at,
     score: row.score,
     listenMethod: row.listen_method,
     owned: row.owned,

@@ -19,6 +19,7 @@ export type PaginatedRatings = {
 
 type RatingRow = {
   id: string;
+  created_at: string;
   score: number;
   listen_method: ListenMethod;
   owned: boolean;
@@ -41,7 +42,7 @@ export async function getAllRatings(
   let query = supabase
     .from("ratings")
     .select(
-      "id, score, listen_method, owned, albums ( mb_release_group_id, title, artist, cover_url )",
+      "id, created_at, score, listen_method, owned, albums ( mb_release_group_id, title, artist, cover_url )",
       { count: "exact" }
     )
     .eq("user_id", userId);
@@ -59,6 +60,7 @@ export async function getAllRatings(
 
   const items = (data as unknown as RatingRow[]).map((row) => ({
     ratingId: row.id,
+    createdAt: row.created_at,
     score: row.score,
     listenMethod: row.listen_method,
     owned: row.owned,

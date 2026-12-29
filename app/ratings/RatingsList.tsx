@@ -10,6 +10,13 @@ function formatScore(score: number) {
   return (score / 10).toFixed(1);
 }
 
+const ratedDateFormatter = new Intl.DateTimeFormat("en", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
 export function RatingsList({ items }: { items: GridEntry[] }) {
   const [openRatingId, setOpenRatingId] = useState<string | null>(null);
 
@@ -36,10 +43,13 @@ export function RatingsList({ items }: { items: GridEntry[] }) {
               <div className="col-start-2 row-start-1 min-w-0 md:flex-1">
                 <p className="truncate text-[14px] text-text-primary">{entry.title}</p>
                 <p className="truncate text-[12.5px] text-text-secondary">{entry.artist}</p>
+                <p className="text-[11px] text-text-muted">
+                  Rated {ratedDateFormatter.format(new Date(entry.createdAt))}
+                </p>
               </div>
               <div className="col-start-2 row-start-2 flex min-w-0 items-center gap-[6px] md:ml-auto">
-                <OwnedBadge owned={entry.owned} reserveSpace={false} />
                 <ListenMethodBadge listenMethod={entry.listenMethod} />
+                <OwnedBadge owned={entry.owned} reserveSpace={false} />
               </div>
               <span className="col-start-3 row-start-1 shrink-0 self-start rounded-full bg-accent px-[8px] py-[3px] text-[12.5px] font-semibold text-canvas md:self-auto">
                 {formatScore(entry.score)}
