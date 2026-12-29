@@ -41,6 +41,16 @@
 
 The verification entries above describe the original remediation pass, not the later source-upload deployments. For current operational priorities, see [15_RELEASE_READINESS_2026-12-28.md](15_RELEASE_READINESS_2026-12-28.md).
 
+## Follow-up verification, 2026-12-29
+
+- The repository is synced through commit `9129b20`; the production deployment for that SHA is `READY` and serves `disgoose.vercel.app`.
+- The GitHub Actions run for that SHA completed with the E2E job passing. In the checks job, lint and TypeScript passed; the Supabase CLI setup step failed, so local Supabase startup and unit tests in CI were skipped. GitHub did not expose the failure log through the current account. The workflow now pins Supabase CLI to `2.110.0`, matching the installed package-lock version. This fix is local and has not been pushed or run in GitHub Actions.
+- Staging project `albumcollectie-staging` is healthy. All 12 repository migrations were applied there and `supabase migration list` confirms every local migration is also present remotely. Read-only SQL verified RLS on the six app tables; `anon` and `authenticated` have no direct SELECT, and `service_role` does. The rate-limit RPC is executable only by `service_role`. There are no table policies, consistent with the server-only service-role access model. Application route deny cases remain unverified because staging has no test users.
+- Production Supabase still reports leaked-password protection disabled. The available Supabase MCP tools do not expose the Auth security setting. Backup inspection previously found no physical backups and PITR disabled for production and staging; this follow-up did not create or restore a backup because no restore source or paid backup authorization is available.
+- The full 43-case search benchmark ran twice against the production alias with a four-second gap between requests. First pass: 2 HTTP 502s, 36/43 expectations passed, client p50/p95 2046/4603 ms. Repeat pass: no HTTP errors, 38/43 passed, client p50/p95 405/1947 ms. Duplicate result IDs were zero. Several expected results remain outside the configured rank window or missing, including `frank o`, `dark side of the moon`, `tame`, and `impala`; `currents` failed on the repeat pass. See [the full raw report](search-benchmark-2026-12-29.json). The runner does not measure browser paint/image loads or expose cache-hit ratio.
+- The Cover Art Archive describes images as being collected for archival purposes, says to use them at your own risk, and asks users to respect artist and label rights. That is not a blanket reuse license for Disgoose's mirrored copies. Artwork rights clearance remains unresolved; see [Cover Art Archive policy](https://musicbrainz.org/doc/Cover_Art_Archive/).
+- The Vercel billing charges endpoint still returned `costs_not_found`; current usage, overages and exact account quotas remain unknown. No accessibility review was completed in this pass.
+
 ## Follow-up verification, 2026-12-28 23:35 CET
 
 - The application code changes above are in local commits `4cf4747` and `3b71f3e`; the operational audit and benchmark are committed separately. GitHub authentication blocks the push; `origin/master` remains at `0852d14`. Consequently, the current production deployment and GitHub CI do not verify these commits.
