@@ -5,7 +5,7 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { ratingsRateLimitResponse } from "./rateLimitGuard";
 
-const LISTEN_METHODS: ListenMethod[] = ["spotify", "cd", "vinyl", "streaming_other", "other"];
+const LISTEN_METHODS: ListenMethod[] = ["streaming", "cd", "vinyl", "other"];
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function isValidReviewText(value: unknown): value is string | null | undefined {

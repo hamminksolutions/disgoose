@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-export type ListenMethod = "spotify" | "cd" | "vinyl" | "streaming_other" | "other";
+export type ListenMethod = "streaming" | "cd" | "vinyl" | "other";
 
 /** Owned is only meaningful for these — matches the prototype's isPhysical gating and the ratings_owned_requires_physical check constraint. */
 export function isPhysicalListenMethod(listenMethod: ListenMethod): boolean {

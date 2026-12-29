@@ -68,7 +68,7 @@ ratings
   user_id        uuid references users(id)
   album_id       uuid references albums(id)
   score          integer         -- stored as tenths, e.g. 85 = 8.5, avoids rounding errors
-  listen_method  text            -- enum: spotify | cd | vinyl | streaming_other | other
+  listen_method  text            -- enum: streaming | cd | vinyl | other
   review_text    text nullable   -- visible to any visitor's profile view for score/listen_method; review_text itself only to the owner and accepted Friends (see friendships below, CONTEXT.md)
   created_at     timestamptz
   updated_at     timestamptz
@@ -100,7 +100,7 @@ friendships
 - `DELETE /api/friend-requests/:id` → declines a pending request, or ends an existing Friendship — same endpoint either way, since both are a plain delete of the `friendships` row. Silent: no notification to the other party (see ADR-0005).
 - `DELETE /api/account` → deletes the logged-in user's account and all owned data (cascades to `ratings` and `friendships` via foreign keys) — GDPR right-to-erasure, self-service.
 
-**Listen method:** established as a fixed, manually selectable list of icons (spotify/cd/vinyl/streaming_other/other) — no automatic detection. This keeps the `listen_method` enum in the data model (section 4) simple and avoids unnecessary complexity (e.g. link recognition) that isn't needed for v1.
+**Listen method:** established as a fixed, manually selectable list of icons (streaming/cd/vinyl/other) — no automatic detection. This keeps the `listen_method` enum in the data model (section 4) simple and avoids unnecessary complexity (e.g. link recognition) that isn't needed for v1. Spotify and other streaming services use the single `streaming` value.
 
 By proxying yourself (instead of letting the frontend query MusicBrainz directly), you keep control over caching, rate-limiting etiquette, and can later easily switch data sources without changing the frontend.
 

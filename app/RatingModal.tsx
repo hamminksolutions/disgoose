@@ -22,7 +22,7 @@ export function RatingModal({ ratingId, onClose }: { ratingId: string; onClose: 
   const [detail, setDetail] = useState<RatingDetail | null>(null);
   const [editing, setEditing] = useState(false);
   const [score, setScore] = useState(5);
-  const [listenMethod, setListenMethod] = useState<ListenMethod>("spotify");
+  const [listenMethod, setListenMethod] = useState<ListenMethod>("streaming");
   const [owned, setOwned] = useState(false);
   const [reviewText, setReviewText] = useState("");
   const [busy, setBusy] = useState(false);

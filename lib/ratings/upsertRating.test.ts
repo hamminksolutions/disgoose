@@ -38,7 +38,7 @@ describe("upsertRating", () => {
     const albumId = await createTestAlbum(supabase);
 
     const rating = await upsertRating(
-      { userId, albumId, score: 85, listenMethod: "spotify", reviewText: "Great album" },
+      { userId, albumId, score: 85, listenMethod: "streaming", reviewText: "Great album" },
       { supabase }
     );
 
@@ -46,7 +46,7 @@ describe("upsertRating", () => {
       userId,
       albumId,
       score: 85,
-      listenMethod: "spotify",
+      listenMethod: "streaming",
       reviewText: "Great album",
     });
   });
@@ -111,7 +111,7 @@ describe("upsertRating", () => {
     const albumId = await createTestAlbum(supabase);
 
     const rating = await upsertRating(
-      { userId, albumId, score: 85, listenMethod: "spotify", owned: true },
+      { userId, albumId, score: 85, listenMethod: "streaming", owned: true },
       { supabase }
     );
 

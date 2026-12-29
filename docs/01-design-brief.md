@@ -39,7 +39,7 @@ From research into current UI/UX trends:
 
 1. **Onboarding / login** — simple, fast, low friction
 2. **Profile page** — the core: a 5×8 grid of covers+scores at the top, sort option (newest/highest rated), user info
-3. **"Add album" flow** (probably as a modal/overlay, not a separate page) — search field → results list from MusicBrainz → select album → give a score (1-10, decimals — think about a slider vs. numeric input field) → choose listen method (icons: Spotify/CD/vinyl/streaming other/other) → optional review text → save
+3. **"Add album" flow** (probably as a modal/overlay, not a separate page) — search field → results list from MusicBrainz → select album → give a score (1-10, decimals — think about a slider vs. numeric input field) → choose listen method (icons: streaming/CD/vinyl/other) → optional review text → save
 4. **Album detail popup** — appears when you click a cover in the grid (or in the list view). Shows the score, listen method, and the full review text. Important: the review is *not* visible in the grid itself (which only shows cover + score) — only in this popup.
 5. **List view of all ratings** — a separate view (apart from the 5×8 grid) where *all* of a user's ratings can be found, including older ratings that have "fallen out" of the grid after the 40th album. Probably a simple list, sortable chronologically or by score (cover thumbnail + title + score per row), reachable via a link/tab from the profile.
 6. **Empty profile state** — important and often forgotten: what does the grid look like with 0 albums? This is the first thing a new user sees.
@@ -48,7 +48,7 @@ From research into current UI/UX trends:
 
 - Grid cell (cover + score overlay, hover/tap state)
 - Rating input component (slider or stepper for 1-10 with 1 decimal)
-- Listen-method icon set — a fixed, manually selectable set (Spotify/CD/vinyl/streaming other/other); this is a visible, recognizable set of icons, not a bare dropdown — fits the light/social tone
+- Listen-method icon set — a fixed, manually selectable set (streaming/CD/vinyl/other); this is a visible, recognizable set of icons, not a bare dropdown — fits the light/social tone
 - Album search-result row (cover thumbnail + title + artist)
 - Album detail popup with edit and delete actions (score/listen method/review adjustable, rating deletable)
 - Empty-state illustration/component

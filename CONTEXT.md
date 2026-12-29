@@ -11,6 +11,9 @@ _Avoid_: Release, pressing (that's a release, one level deeper than release-grou
 **Rating**:
 One user's evaluation of one album: score (1.0–10.0), listen method, optional review text. One Rating per (user, album) pair — re-rating overwrites the existing Rating, it is not a new entry. Score and listen method are visible to any visitor of the profile; review text is visible only to the rating owner and their Friends (see Friendship).
 
+**Listen method**:
+How a user listened to an album: `streaming`, `cd`, `vinyl`, or `other`. Streaming services such as Spotify belong to the single `streaming` category.
+
 **Grid**:
 The 5×8 view of at most 40 Ratings. On the owner's profile, **Highest rated** is the default: the database selects the 40 highest scores, breaking ties by the Rating's `created_at` (moment of first rating), newest first. The **New** option selects the 40 most recently first-rated Ratings instead; editing a Rating does not change its position in that order. The public `/profile/[username]` view currently shows the 40 newest Ratings and has no sort control. Covers and scores are public to any visitor, regardless of Friendship.
 _Avoid_: "recently rated" without specifying created_at vs updated_at; assuming the owner and public grids currently use the same order
@@ -23,5 +26,5 @@ _Avoid_: Follow, Following (asymmetric relationships — not used here, Friendsh
 A pending, one-directional invitation from one User to another to form a Friendship. Declining a Friend Request or ending an existing Friendship is silent — the other party receives no notification of either. A User cannot send one to themselves. Sending one to a User who already has a pending Friend Request open toward you immediately resolves both into an accepted Friendship, rather than leaving two independent pending rows.
 
 **Owned**:
-A boolean flag on a Rating recording whether the user physically owns a copy of the album. Meaningful only when the Rating's listen method is `vinyl` or `cd` — always false and not editable for `spotify`, `streaming_other`, or `other`. Set via a checkbox alongside listen method in the rate/edit flow. Visible on the Grid (ring border), the rating detail modal (pill badge), and the all-ratings list (badge).
+A boolean flag on a Rating recording whether the user physically owns a copy of the album. Meaningful only when the Rating's listen method is `vinyl` or `cd` — always false and not editable for `streaming` or `other`. Set via a checkbox alongside listen method in the rate/edit flow. Visible on the Grid (ring border), the rating detail modal (pill badge), and the all-ratings list (badge).
 _Avoid_: applying Owned to non-physical listen methods; treating it as a richer format field (it's a flag on the existing Rating, not a new entity or a record of which format is owned)

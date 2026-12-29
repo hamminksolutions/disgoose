@@ -71,7 +71,7 @@ export function RateForm() {
 
   const [selectedAlbum, setSelectedAlbum] = useState<Album | null>(null);
   const [score, setScore] = useState(5);
-  const [listenMethod, setListenMethod] = useState<ListenMethod>("spotify");
+  const [listenMethod, setListenMethod] = useState<ListenMethod>("streaming");
   const [owned, setOwned] = useState(false);
   const [reviewText, setReviewText] = useState("");
   const [saveError, setSaveError] = useState<string | null>(null);

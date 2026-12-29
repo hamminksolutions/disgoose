@@ -168,7 +168,7 @@ describe("updateRating", () => {
     const updated = await updateRating(
       rating.id,
       owner.userId,
-      { listenMethod: "spotify", owned: true },
+      { listenMethod: "streaming", owned: true },
       { supabase }
     );
 

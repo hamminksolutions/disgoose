@@ -1,10 +1,9 @@
 import type { ListenMethod } from "@/lib/ratings/upsertRating";
 
 export const LISTEN_METHODS: { value: ListenMethod; label: string }[] = [
-  { value: "spotify", label: "Spotify" },
+  { value: "streaming", label: "Streaming" },
   { value: "cd", label: "CD" },
   { value: "vinyl", label: "Vinyl" },
-  { value: "streaming_other", label: "Other streaming" },
   { value: "other", label: "Other" },
 ];
 
@@ -26,13 +25,6 @@ export function ListenMethodIcon({
   size?: number;
 }) {
   switch (listenMethod) {
-    case "spotify":
-      return (
-        <span
-          className="block shrink-0 rounded-full bg-accent-secondary"
-          style={{ width: size, height: size }}
-        />
-      );
     case "cd":
       return (
         <span
@@ -47,7 +39,7 @@ export function ListenMethodIcon({
           style={{ width: size, height: size }}
         />
       );
-    case "streaming_other":
+    case "streaming":
       return (
         <svg
           width={size}
@@ -71,7 +63,7 @@ export function ListenMethodIcon({
 
 /**
  * Icon + label pill — all-ratings list rows and the rating detail read view.
- * Fixed width (fits the longest label, "Other streaming") so this badge sits at the same
+ * Fixed width so this badge sits at the same
  * position regardless of which listen method a row has, rather than shifting with label length.
  */
 export function ListenMethodBadge({ listenMethod }: { listenMethod: ListenMethod }) {

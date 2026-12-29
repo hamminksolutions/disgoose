@@ -8,7 +8,7 @@ A working proof-of-concept in which a user: creates an account, searches for and
 ## 2. In scope for v1
 - [ ] Registration/login (email-based via Supabase Auth)
 - [ ] Album search against MusicBrainz (release-group level), with caching in the own database
-- [ ] Add rating: score (1.0–10.0, one decimal), listen method (spotify/cd/vinyl/streaming_other/other), optional review text
+- [ ] Add rating: score (1.0–10.0, one decimal), listen method (streaming/cd/vinyl/other), optional review text
 - [ ] One rating per album per user — re-rating = update, not a new entry
 - [ ] Profile page with 5×8 grid (40 cells), sorted by most recently rated
 - [ ] With more than 40 ratings: only the 40 most recent are visible in the grid (older ratings still exist in the database — nothing is deleted, just not shown)
