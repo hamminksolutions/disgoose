@@ -48,7 +48,7 @@ function AlbumCoverImage({ album }: { album: Album }) {
   );
 }
 
-export function RateForm() {
+export function RateForm({ initialAlbum = null }: { initialAlbum?: Album | null }) {
   const router = useRouter();
   const searchRequestRef = useRef<AbortController | null>(null);
   const artistRequestRef = useRef<AbortController | null>(null);
@@ -69,7 +69,11 @@ export function RateForm() {
   const [artistSearchPartial, setArtistSearchPartial] = useState(false);
   const [isFindingArtists, setIsFindingArtists] = useState(false);
 
-  const [selectedAlbum, setSelectedAlbum] = useState<Album | null>(null);
+  const [selectedAlbum, setSelectedAlbum] = useState<Album | null>(initialAlbum);
+  const [savedAlbumIds, setSavedAlbumIds] = useState<Set<string>>(() => new Set());
+  const [ratedAlbumIds, setRatedAlbumIds] = useState<Set<string>>(() => new Set());
+  const [wantListPendingId, setWantListPendingId] = useState<string | null>(null);
+  const [wantListError, setWantListError] = useState<string | null>(null);
   const [score, setScore] = useState(5);
   const [listenMethod, setListenMethod] = useState<ListenMethod>("streaming");
   const [owned, setOwned] = useState(false);
@@ -84,6 +88,61 @@ export function RateForm() {
       discographyRequestRef.current?.abort();
     };
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    if (!results || results.length === 0) {
+      setSavedAlbumIds(new Set());
+      setRatedAlbumIds(new Set());
+      return () => { active = false; };
+    }
+    const ids = results.map(({ mbReleaseGroupId }) => mbReleaseGroupId);
+    void fetch(`/api/want-to-listen?mbReleaseGroupIds=${encodeURIComponent(ids.join(","))}`)
+      .then(async (response) => {
+        if (!response.ok) return null;
+        return await response.json() as { savedIds: string[]; ratedIds: string[] };
+      })
+      .then((body) => {
+        if (!active || !body) return;
+        setSavedAlbumIds(new Set(body.savedIds));
+        setRatedAlbumIds(new Set(body.ratedIds));
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, [results]);
+
+  async function toggleWantToListen(album: Album) {
+    const isSaved = savedAlbumIds.has(album.mbReleaseGroupId);
+    setWantListPendingId(album.mbReleaseGroupId);
+    setWantListError(null);
+    try {
+      const response = await fetch("/api/want-to-listen", {
+        method: isSaved ? "DELETE" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mbReleaseGroupId: album.mbReleaseGroupId }),
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        if (body?.error === "album_already_rated") {
+          setRatedAlbumIds((current) => new Set(current).add(album.mbReleaseGroupId));
+          setWantListError("You have already rated that album.");
+        } else {
+          setWantListError("Could not update your list. Please try again.");
+        }
+        return;
+      }
+      setSavedAlbumIds((current) => {
+        const next = new Set(current);
+        if (isSaved) next.delete(album.mbReleaseGroupId);
+        else next.add(album.mbReleaseGroupId);
+        return next;
+      });
+    } catch {
+      setWantListError("Could not update your list. Please try again.");
+    } finally {
+      setWantListPendingId(null);
+    }
+  }
 
   async function loadDiscography(artist: Artist, offset: number, token: number) {
     discographyRequestRef.current?.abort();
@@ -357,6 +416,8 @@ export function RateForm() {
         Couldn&apos;t load more albums. Retry
       </button>}
 
+      {wantListError && <p className="text-[12px] text-accent" role="alert">{wantListError}</p>}
+
       {searchFailed && (
         <div className="flex items-center justify-between rounded-md border border-border bg-surface px-[12px] py-[10px]" role="alert">
           <p className="text-[13px] text-text-secondary">
@@ -390,22 +451,28 @@ export function RateForm() {
       {!isSearching && results && results.length > 0 && (
         <ul className="flex flex-col gap-[8px]">
           {results.map((album) => (
-            <li key={album.mbReleaseGroupId}>
-              <button
-                type="button"
-                onClick={() => setSelectedAlbum(album)}
-                className="flex w-full items-center gap-[12px] rounded-lg bg-surface p-[10px] text-left hover:bg-surface-raised"
-              >
+            <li key={album.mbReleaseGroupId} className="flex items-center gap-[8px] rounded-lg bg-surface p-[8px] hover:bg-surface-raised sm:gap-[10px] sm:p-[10px]">
+              <button type="button" onClick={() => setSelectedAlbum(album)} className="flex min-w-0 flex-1 items-center gap-[10px] text-left">
                 <div className="aspect-square w-[44px] shrink-0 overflow-hidden rounded-md bg-surface-raised">
                   <AlbumCoverImage
                     key={`${album.mbReleaseGroupId}:${album.coverUrl ?? ""}`}
                     album={album}
                   />
                 </div>
-                <div>
-                  <p className="text-[14px] text-text-primary">{album.title}</p>
-                  <p className="text-[12.5px] text-text-secondary">{album.artist}</p>
+                <div className="min-w-0">
+                  <p className="truncate text-[14px] text-text-primary">{album.title}</p>
+                  <p className="truncate text-[12.5px] text-text-secondary">{album.artist}</p>
                 </div>
+              </button>
+              <button
+                type="button"
+                onClick={() => void toggleWantToListen(album)}
+                disabled={ratedAlbumIds.has(album.mbReleaseGroupId) || wantListPendingId === album.mbReleaseGroupId}
+                aria-pressed={savedAlbumIds.has(album.mbReleaseGroupId)}
+                className={`shrink-0 rounded-full border px-[10px] py-[7px] text-[11px] font-semibold sm:px-[12px] sm:text-[12px] ${savedAlbumIds.has(album.mbReleaseGroupId)
+                  ? "border-accent text-accent" : "border-border text-text-secondary"} disabled:opacity-50`}
+              >
+                {ratedAlbumIds.has(album.mbReleaseGroupId) ? "Rated" : wantListPendingId === album.mbReleaseGroupId ? "Saving…" : savedAlbumIds.has(album.mbReleaseGroupId) ? "On list" : "Want to listen"}
               </button>
             </li>
           ))}

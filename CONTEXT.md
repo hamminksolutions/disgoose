@@ -28,3 +28,10 @@ A pending, one-directional invitation from one User to another to form a Friends
 **Owned**:
 A boolean flag on a Rating recording whether the user physically owns a copy of the album. Meaningful only when the Rating's listen method is `vinyl` or `cd` — always false and not editable for `streaming` or `other`. Set via a checkbox alongside listen method in the rate/edit flow. Visible on the Grid (ring border), the rating detail modal (pill badge), and the all-ratings list (badge).
 _Avoid_: applying Owned to non-physical listen methods; treating it as a richer format field (it's a flag on the existing Rating, not a new entity or a record of which format is owned)
+
+**Want to listen**:
+A private, user-owned queue of albums the user has not rated yet. Items are added from album search results, shown newest first, and can be removed manually. Creating a Rating automatically removes that album from the user's queue. The list is not visible on public profiles.
+_Avoid_: treating queued albums as ratings or exposing the private queue through public profile/API views
+
+**Rating insights**:
+Public profile summaries derived from the user's existing public scores and cached artist names: counts in ten score bands (1.0–1.9 through 10.0) and the five artists with the most rated albums, with rating count and average score. Artist grouping uses the cached artist display string.

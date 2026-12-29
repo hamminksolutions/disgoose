@@ -3,10 +3,12 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { getProfileGrid } from "@/lib/ratings/getProfileGrid";
 import { getRatingStats } from "@/lib/ratings/getRatingStats";
+import { getRatingInsights } from "@/lib/ratings/getRatingInsights";
 import type { SortBy } from "@/lib/ratings/getAllRatings";
 import { getPendingRequests } from "@/lib/friendships/getPendingRequests";
 import { ProfileGrid } from "./ProfileGrid";
 import { ProfileHeader } from "./ProfileHeader";
+import { ProfileInsights } from "./ProfileInsights";
 import { FriendRequestsBell } from "./FriendRequestsBell";
 import { TopNav } from "./TopNav";
 
@@ -50,10 +52,11 @@ export default async function HomePage({
   const params = await searchParams;
   const sortBy: SortBy = params.sortBy === "newest" ? "newest" : "highest_rated";
   const admin = createAdminSupabaseClient();
-  const [{ data: profile }, grid, stats, pendingRequests] = await Promise.all([
+  const [{ data: profile }, grid, stats, insights, pendingRequests] = await Promise.all([
     admin.from("users").select("username, avatar_url, created_at").eq("id", user.id).single(),
     getProfileGrid(user.id, { supabase: admin, sortBy, limit: 41 }),
     getRatingStats(user.id, { supabase: admin }),
+    getRatingInsights(user.id, { supabase: admin }),
     getPendingRequests(user.id, { supabase: admin }),
   ]);
 
@@ -85,6 +88,8 @@ export default async function HomePage({
             stats={stats}
           />
         )}
+
+        {profile?.username && <ProfileInsights stats={stats} insights={insights} />}
 
         {grid.length > 0 && (
           <div className="flex w-full items-center justify-between">

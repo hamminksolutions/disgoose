@@ -42,7 +42,7 @@ export default async function SettingsPage() {
           <section className="flex flex-col gap-[8px]">
             <h2 className="font-heading text-[18px] font-bold text-text-primary">Your data</h2>
             <p className="text-[13px] text-text-secondary">
-              Download your account details, ratings, reviews, and friendship records as JSON.
+              Download your account details, ratings, reviews, saved albums, and friendship records as JSON.
             </p>
             <a
               href="/api/account/export"

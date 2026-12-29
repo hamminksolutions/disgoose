@@ -4,7 +4,11 @@ import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { RateForm } from "./RateForm";
 import { TopNav } from "../TopNav";
 
-export default async function RatePage() {
+export default async function RatePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ album?: string }>;
+}) {
   const supabase = await createServerSupabaseClient();
   const {
     data: { user },
@@ -12,11 +16,18 @@ export default async function RatePage() {
   if (!user) {
     redirect("/login");
   }
-  const { data: profile } = await createAdminSupabaseClient()
+  const params = await searchParams;
+  const admin = createAdminSupabaseClient();
+  const [{ data: profile }, { data: album }] = await Promise.all([
+    admin
     .from("users")
     .select("username, avatar_url")
     .eq("id", user.id)
-    .single();
+    .single(),
+    params.album && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(params.album)
+      ? admin.from("albums").select("mb_release_group_id, title, artist, cover_url").eq("mb_release_group_id", params.album).maybeSingle()
+      : Promise.resolve({ data: null }),
+  ]);
 
   return (
     <>
@@ -29,7 +40,12 @@ export default async function RatePage() {
           <h1 className="mb-[16px] font-heading text-[22px] font-bold text-text-primary">
             Add a rating
           </h1>
-          <RateForm />
+          <RateForm initialAlbum={album ? {
+            mbReleaseGroupId: album.mb_release_group_id,
+            title: album.title,
+            artist: album.artist,
+            coverUrl: album.cover_url,
+          } : null} />
         </div>
       </main>
     </>

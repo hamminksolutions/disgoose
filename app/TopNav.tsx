@@ -5,6 +5,7 @@ import { LogoutConfirmButton } from "./LogoutConfirmButton";
 const TABS = [
   { key: "profile", label: "Profile", href: "/" },
   { key: "ratings", label: "All Ratings", href: "/ratings" },
+  { key: "want-to-listen", label: "Want to listen", href: "/want-to-listen" },
   { key: "social", label: "Social", href: "/social" },
 ] as const;
 

@@ -55,6 +55,21 @@ export async function GET() {
     if (!data || data.length < PAGE_SIZE) break;
   }
 
+  const wantToListen = [];
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await admin
+      .from("want_to_listen")
+      .select("created_at, albums(mb_release_group_id, title, artist)")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: true })
+      .range(from, from + PAGE_SIZE - 1);
+    if (error) {
+      return NextResponse.json({ error: "export_unavailable" }, { status: 500 });
+    }
+    wantToListen.push(...(data ?? []));
+    if (!data || data.length < PAGE_SIZE) break;
+  }
+
   const exportedAt = new Date().toISOString();
   const payload = {
     exportedAt,
@@ -66,6 +81,7 @@ export async function GET() {
       avatarUrl: profile?.avatar_url ?? null,
     },
     ratings,
+    wantToListen,
     friendships,
   };
 
