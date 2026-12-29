@@ -24,7 +24,6 @@ export default async function SettingsPage() {
   return (
     <>
       <TopNav
-        active="settings"
         username={profile?.username ?? user.email ?? "Account"}
         avatarUrl={profile?.avatar_url ?? null}
       />

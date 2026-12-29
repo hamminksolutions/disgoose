@@ -6,7 +6,6 @@ const TABS = [
   { key: "profile", label: "Profile", href: "/" },
   { key: "ratings", label: "All Ratings", href: "/ratings" },
   { key: "social", label: "Social", href: "/social" },
-  { key: "settings", label: "Settings", href: "/settings" },
 ] as const;
 
 export function TopNav({
@@ -78,9 +77,6 @@ export function TopNav({
 
           <div className="absolute right-0 top-[48px] z-50 flex w-[220px] flex-col gap-[4px] rounded-xl border border-border bg-surface-raised p-[10px] shadow-xl">
             <p className="truncate px-[10px] py-[6px] text-[12px] text-text-muted">{username}</p>
-            <Link href="/" className="rounded-lg px-[10px] py-[9px] text-[13px] text-text-primary hover:bg-surface">
-              Profile
-            </Link>
             <Link href="/settings" className="rounded-lg px-[10px] py-[9px] text-[13px] text-text-primary hover:bg-surface">
               Settings
             </Link>
