@@ -52,13 +52,9 @@ export default async function SettingsPage() {
             </a>
           </section>
 
-          <section className="flex flex-col items-start gap-[10px] rounded-xl border border-red-500/30 bg-surface p-[16px]">
-            <h2 className="font-heading text-[18px] font-bold text-text-primary">Danger zone</h2>
-            <p className="text-[13px] text-text-secondary">
-              Permanently delete your account, ratings, reviews, and friendships.
-            </p>
+          <div className="flex justify-center border-t border-border pt-[18px]">
             <DeleteAccountButton />
-          </section>
+          </div>
         </div>
       </main>
     </>
