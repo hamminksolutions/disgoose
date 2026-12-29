@@ -7,7 +7,6 @@ import type { SortBy } from "@/lib/ratings/getAllRatings";
 import { getPendingRequests } from "@/lib/friendships/getPendingRequests";
 import { ProfileGrid } from "./ProfileGrid";
 import { ProfileHeader } from "./ProfileHeader";
-import { logoutAction } from "./logout/actions";
 import { FriendRequestsBell } from "./FriendRequestsBell";
 import { TopNav } from "./TopNav";
 
@@ -64,19 +63,18 @@ export default async function HomePage({
 
   return (
     <>
-      <TopNav active="profile" />
+      <TopNav
+        active="profile"
+        username={profile?.username ?? user.email ?? "Account"}
+        avatarUrl={profile?.avatar_url ?? null}
+      />
       <main className="mx-auto flex w-full max-w-screen-xl flex-1 flex-col items-center gap-[12px] px-[16px] py-[16px] sm:px-[22px] lg:gap-[14px] lg:px-[28px] lg:py-[20px]">
         <FriendRequestsBell initialRequests={pendingRequests} />
 
-        <div className="flex w-full items-center justify-between">
+        <div className="w-full">
           <p className="font-heading text-[18px] font-semibold text-text-primary">
             {profile?.username ?? user.email}
           </p>
-          <form action={logoutAction}>
-            <button className="text-[13px] text-text-muted" type="submit">
-              Log out
-            </button>
-          </form>
         </div>
 
         {profile?.username && (

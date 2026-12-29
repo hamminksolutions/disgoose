@@ -25,16 +25,24 @@ export default async function RatingsPage({
   const page = Math.max(1, parseInt(params.page ?? "1", 10) || 1);
   const sortBy: SortBy = params.sortBy === "highest_rated" ? "highest_rated" : "newest";
 
-  const { items, totalCount } = await getAllRatings(
-    user.id,
-    { page, pageSize: PAGE_SIZE, sortBy },
-    { supabase: createAdminSupabaseClient() }
-  );
+  const admin = createAdminSupabaseClient();
+  const [{ items, totalCount }, { data: profile }] = await Promise.all([
+    getAllRatings(
+      user.id,
+      { page, pageSize: PAGE_SIZE, sortBy },
+      { supabase: admin }
+    ),
+    admin.from("users").select("username, avatar_url").eq("id", user.id).single(),
+  ]);
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
 
   return (
     <>
-      <TopNav active="ratings" />
+      <TopNav
+        active="ratings"
+        username={profile?.username ?? user.email ?? "Account"}
+        avatarUrl={profile?.avatar_url ?? null}
+      />
       <main className="flex flex-1 justify-center p-[16px]">
       <div className="w-full max-w-2xl py-[28px]">
         <h1 className="mb-[16px] font-heading text-[22px] font-bold text-text-primary">

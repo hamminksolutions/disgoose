@@ -23,7 +23,11 @@ export default async function SettingsPage() {
 
   return (
     <>
-      <TopNav active="settings" />
+      <TopNav
+        active="settings"
+        username={profile?.username ?? user.email ?? "Account"}
+        avatarUrl={profile?.avatar_url ?? null}
+      />
       <main className="flex flex-1 justify-center p-[16px]">
         <div className="flex w-full max-w-2xl flex-col gap-[28px] py-[28px]">
           <h1 className="font-heading text-[22px] font-bold text-text-primary">Settings</h1>
