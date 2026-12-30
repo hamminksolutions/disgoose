@@ -21,10 +21,12 @@ const ratedDateFormatter = new Intl.DateTimeFormat("en", {
 export function RatingsList({
   items,
   startRank = 1,
+  showRank = false,
   emptyMessage = "No ratings yet.",
 }: {
   items: AllRatingEntry[];
   startRank?: number;
+  showRank?: boolean;
   emptyMessage?: string;
 }) {
   const [openRatingId, setOpenRatingId] = useState<string | null>(null);
@@ -53,7 +55,7 @@ export function RatingsList({
                 </div>
                 <div className="col-start-2 row-span-2 min-w-0">
                   <p className="flex min-w-0 items-center gap-[6px] text-[14px]">
-                    <span className="shrink-0 tabular-nums text-text-muted">#{rank}</span>
+                    {showRank && <span className="shrink-0 tabular-nums text-text-muted">#{rank}</span>}
                     <span className="truncate text-text-primary">{entry.title}</span>
                   </p>
                   <p className="truncate text-[12.5px] text-text-secondary">{entry.artist}</p>

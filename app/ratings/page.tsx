@@ -57,6 +57,7 @@ export default async function RatingsPage({
         <RatingsList
           items={items}
           startRank={(page - 1) * PAGE_SIZE + 1}
+          showRank={sortBy === "highest_rated"}
           emptyMessage={
             wantToOwnOnly
               ? "No rated albums are marked Want to own yet."
