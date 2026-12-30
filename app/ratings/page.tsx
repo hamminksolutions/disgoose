@@ -11,7 +11,7 @@ const PAGE_SIZE = 20;
 export default async function RatingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string; sortBy?: string }>;
+  searchParams: Promise<{ page?: string; sortBy?: string; wantToOwn?: string }>;
 }) {
   const supabase = await createServerSupabaseClient();
   const {
@@ -24,12 +24,14 @@ export default async function RatingsPage({
   const params = await searchParams;
   const page = Math.max(1, parseInt(params.page ?? "1", 10) || 1);
   const sortBy: SortBy = params.sortBy === "highest_rated" ? "highest_rated" : "newest";
+  const wantToOwnOnly = params.wantToOwn === "1";
+  const filterQuery = wantToOwnOnly ? "&wantToOwn=1" : "";
 
   const admin = createAdminSupabaseClient();
   const [{ items, totalCount }, { data: profile }] = await Promise.all([
     getAllRatings(
       user.id,
-      { page, pageSize: PAGE_SIZE, sortBy },
+      { page, pageSize: PAGE_SIZE, sortBy, wantToOwnOnly },
       { supabase: admin }
     ),
     admin.from("users").select("username, avatar_url").eq("id", user.id).single(),
@@ -49,9 +51,9 @@ export default async function RatingsPage({
           All ratings
         </h1>
 
-        <div className="mb-[14px] flex gap-[8px]">
+        <div className="mb-[14px] flex flex-wrap gap-[8px]">
           <Link
-            href={`/ratings?sortBy=newest`}
+            href={`/ratings?sortBy=newest${filterQuery}`}
             className={`rounded-full border px-[12px] py-[6px] text-[13px] ${
               sortBy === "newest" ? "border-accent bg-accent text-canvas" : "border-border text-text-secondary"
             }`}
@@ -59,7 +61,7 @@ export default async function RatingsPage({
             Newest first
           </Link>
           <Link
-            href={`/ratings?sortBy=highest_rated`}
+            href={`/ratings?sortBy=highest_rated${filterQuery}`}
             className={`rounded-full border px-[12px] py-[6px] text-[13px] ${
               sortBy === "highest_rated"
                 ? "border-accent bg-accent text-canvas"
@@ -68,6 +70,13 @@ export default async function RatingsPage({
           >
             Highest rated
           </Link>
+          <Link
+            href={wantToOwnOnly ? `/ratings?sortBy=${sortBy}` : `/ratings?sortBy=${sortBy}&wantToOwn=1`}
+            aria-pressed={wantToOwnOnly}
+            className={`rounded-full border px-[12px] py-[6px] text-[13px] ${wantToOwnOnly ? "border-accent bg-accent text-canvas" : "border-border text-text-secondary"}`}
+          >
+            Want to own
+          </Link>
         </div>
 
         <RatingsList items={items} />
@@ -75,7 +84,7 @@ export default async function RatingsPage({
         <div className="mt-[16px] flex items-center justify-center gap-[12px]">
           {page > 1 && (
             <Link
-              href={`/ratings?sortBy=${sortBy}&page=${page - 1}`}
+              href={`/ratings?sortBy=${sortBy}${filterQuery}&page=${page - 1}`}
               className="text-[13px] text-accent"
             >
               ← Previous
@@ -86,7 +95,7 @@ export default async function RatingsPage({
           </span>
           {page < totalPages && (
             <Link
-              href={`/ratings?sortBy=${sortBy}&page=${page + 1}`}
+              href={`/ratings?sortBy=${sortBy}${filterQuery}&page=${page + 1}`}
               className="text-[13px] text-accent"
             >
               Next →

@@ -1,9 +1,9 @@
 "use client";
 
 import { useId, useState } from "react";
-import { isPhysicalListenMethod, type ListenMethod } from "@/lib/ratings/upsertRating";
+import type { ListenMethod } from "@/lib/ratings/upsertRating";
+import { PHYSICAL_FORMATS, type PhysicalFormat } from "@/lib/ratings/physicalFormat";
 import { LISTEN_METHODS } from "./ListenMethod";
-import { OwnedCheckbox } from "./Owned";
 
 const REVIEW_MAX_LENGTH = 2000;
 
@@ -30,8 +30,10 @@ export function RatingFields({
   onScoreChange,
   listenMethod,
   onListenMethodChange,
-  owned,
-  onOwnedChange,
+  ownedFormats,
+  onOwnedFormatsChange,
+  wantToOwnFormat,
+  onWantToOwnFormatChange,
   reviewText,
   onReviewTextChange,
 }: {
@@ -39,8 +41,10 @@ export function RatingFields({
   onScoreChange: (score: number) => void;
   listenMethod: ListenMethod;
   onListenMethodChange: (listenMethod: ListenMethod) => void;
-  owned: boolean;
-  onOwnedChange: (owned: boolean) => void;
+  ownedFormats: PhysicalFormat[];
+  onOwnedFormatsChange: (formats: PhysicalFormat[]) => void;
+  wantToOwnFormat: PhysicalFormat | null;
+  onWantToOwnFormatChange: (format: PhysicalFormat | null) => void;
   reviewText: string;
   onReviewTextChange: (reviewText: string) => void;
 }) {
@@ -96,10 +100,7 @@ export function RatingFields({
             <button
               key={method.value}
               type="button"
-              onClick={() => {
-                onListenMethodChange(method.value);
-                if (!isPhysicalListenMethod(method.value)) onOwnedChange(false);
-              }}
+              onClick={() => onListenMethodChange(method.value)}
               className={`rounded-full border px-[14px] py-[7px] text-[13px] ${
                 listenMethod === method.value
                   ? "border-accent bg-accent text-canvas"
@@ -112,9 +113,51 @@ export function RatingFields({
         </div>
       </div>
 
-      {isPhysicalListenMethod(listenMethod) && (
-        <OwnedCheckbox checked={owned} onChange={onOwnedChange} />
-      )}
+      <fieldset className="flex flex-col gap-[8px]">
+        <legend className="text-[13px] text-text-secondary">Owned formats</legend>
+        <div className="flex flex-wrap gap-[8px]">
+          {PHYSICAL_FORMATS.map((format) => {
+            const checked = ownedFormats.includes(format.value);
+            const toggleOwnedFormat = () => {
+              const nextFormats = checked
+                ? ownedFormats.filter((value) => value !== format.value)
+                : [...ownedFormats, format.value];
+              onOwnedFormatsChange(nextFormats);
+              if (wantToOwnFormat && nextFormats.includes(wantToOwnFormat)) {
+                onWantToOwnFormatChange(null);
+              }
+            };
+            return (
+              <button
+                key={format.value}
+                type="button"
+                role="checkbox"
+                aria-checked={checked}
+                onClick={toggleOwnedFormat}
+                className={`rounded-full border px-[12px] py-[6px] text-[13px] ${checked ? "border-accent-secondary bg-accent-secondary/16 text-accent-secondary" : "border-border text-text-secondary"}`}
+              >
+                {format.label}
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
+
+      <label className="flex flex-col gap-[8px] text-[13px] text-text-secondary">
+        Want to own
+        <select
+          value={wantToOwnFormat ?? ""}
+          onChange={(event) => onWantToOwnFormatChange((event.target.value || null) as PhysicalFormat | null)}
+          className="rounded-md border border-border bg-canvas px-[12px] py-[9px] text-[14px] text-text-primary"
+        >
+          <option value="">Not on list</option>
+          {PHYSICAL_FORMATS.map((format) => (
+            <option key={format.value} value={format.value} disabled={ownedFormats.includes(format.value)}>
+              {format.label}{ownedFormats.includes(format.value) ? " (owned)" : ""}
+            </option>
+          ))}
+        </select>
+      </label>
 
       <label className="flex flex-col gap-[6px] text-[13px] text-text-secondary">
         Review (optional)

@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { GridEntry } from "./getProfileGrid";
 import type { ListenMethod } from "./upsertRating";
+import type { PhysicalFormat } from "./physicalFormat";
 
 export type SortBy = "newest" | "highest_rated";
 
@@ -8,10 +9,16 @@ export type GetAllRatingsOptions = {
   page: number;
   pageSize: number;
   sortBy: SortBy;
+  wantToOwnOnly?: boolean;
+};
+
+export type AllRatingEntry = GridEntry & {
+  ownedFormats: PhysicalFormat[];
+  wantToOwnFormat: PhysicalFormat | null;
 };
 
 export type PaginatedRatings = {
-  items: GridEntry[];
+  items: AllRatingEntry[];
   totalCount: number;
   page: number;
   pageSize: number;
@@ -22,7 +29,8 @@ type RatingRow = {
   created_at: string;
   score: number;
   listen_method: ListenMethod;
-  owned: boolean;
+  owned_formats: PhysicalFormat[];
+  want_to_own_format: PhysicalFormat | null;
   albums: {
     mb_release_group_id: string;
     title: string;
@@ -33,7 +41,7 @@ type RatingRow = {
 
 export async function getAllRatings(
   userId: string,
-  { page, pageSize, sortBy }: GetAllRatingsOptions,
+  { page, pageSize, sortBy, wantToOwnOnly = false }: GetAllRatingsOptions,
   { supabase }: { supabase: SupabaseClient }
 ): Promise<PaginatedRatings> {
   const from = (page - 1) * pageSize;
@@ -42,10 +50,12 @@ export async function getAllRatings(
   let query = supabase
     .from("ratings")
     .select(
-      "id, created_at, score, listen_method, owned, albums ( mb_release_group_id, title, artist, cover_url )",
+      "id, created_at, score, listen_method, owned_formats, want_to_own_format, albums ( mb_release_group_id, title, artist, cover_url )",
       { count: "exact" }
     )
     .eq("user_id", userId);
+
+  if (wantToOwnOnly) query = query.not("want_to_own_format", "is", null);
 
   query =
     sortBy === "highest_rated"
@@ -63,7 +73,9 @@ export async function getAllRatings(
     createdAt: row.created_at,
     score: row.score,
     listenMethod: row.listen_method,
-    owned: row.owned,
+    owned: row.owned_formats.length > 0,
+    ownedFormats: row.owned_formats,
+    wantToOwnFormat: row.want_to_own_format,
     mbReleaseGroupId: row.albums.mb_release_group_id,
     title: row.albums.title,
     artist: row.albums.artist,

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ListenMethod } from "@/lib/ratings/upsertRating";
+import type { PhysicalFormat } from "@/lib/ratings/physicalFormat";
 import { AlbumHeader } from "./AlbumHeader";
 import { RatingFields } from "./RatingFields";
 import { ScoreAndReview } from "./ScoreAndReview";
@@ -13,6 +14,8 @@ type RatingDetail = {
   score: number;
   listenMethod: ListenMethod;
   owned: boolean;
+  ownedFormats: PhysicalFormat[];
+  wantToOwnFormat: PhysicalFormat | null;
   reviewText: string | null;
   album: { title: string; artist: string; coverUrl: string | null };
 };
@@ -23,7 +26,8 @@ export function RatingModal({ ratingId, onClose }: { ratingId: string; onClose: 
   const [editing, setEditing] = useState(false);
   const [score, setScore] = useState(5);
   const [listenMethod, setListenMethod] = useState<ListenMethod>("streaming");
-  const [owned, setOwned] = useState(false);
+  const [ownedFormats, setOwnedFormats] = useState<PhysicalFormat[]>([]);
+  const [wantToOwnFormat, setWantToOwnFormat] = useState<PhysicalFormat | null>(null);
   const [reviewText, setReviewText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -37,7 +41,8 @@ export function RatingModal({ ratingId, onClose }: { ratingId: string; onClose: 
         setDetail(d);
         setScore(d.score / 10);
         setListenMethod(d.listenMethod);
-        setOwned(d.owned);
+        setOwnedFormats(d.ownedFormats ?? []);
+        setWantToOwnFormat(d.wantToOwnFormat ?? null);
         setReviewText(d.reviewText ?? "");
       });
   }, [ratingId]);
@@ -51,7 +56,8 @@ export function RatingModal({ ratingId, onClose }: { ratingId: string; onClose: 
       body: JSON.stringify({
         score: Math.round(score * 10),
         listenMethod,
-        owned,
+        ownedFormats,
+        wantToOwnFormat,
         reviewText: reviewText.length > 0 ? reviewText : null,
       }),
     });
@@ -126,8 +132,10 @@ export function RatingModal({ ratingId, onClose }: { ratingId: string; onClose: 
                   onScoreChange={setScore}
                   listenMethod={listenMethod}
                   onListenMethodChange={setListenMethod}
-                  owned={owned}
-                  onOwnedChange={setOwned}
+                  ownedFormats={ownedFormats}
+                  onOwnedFormatsChange={setOwnedFormats}
+                  wantToOwnFormat={wantToOwnFormat}
+                  onWantToOwnFormatChange={setWantToOwnFormat}
                   reviewText={reviewText}
                   onReviewTextChange={setReviewText}
                 />

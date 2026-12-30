@@ -4,12 +4,17 @@ import { readJsonObject } from "@/lib/http/readJsonObject";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { ratingsRateLimitResponse } from "./rateLimitGuard";
+import { isPhysicalFormat, type PhysicalFormat } from "@/lib/ratings/physicalFormat";
 
 const LISTEN_METHODS: ListenMethod[] = ["streaming", "cd", "vinyl", "other"];
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function isValidReviewText(value: unknown): value is string | null | undefined {
   return value === undefined || value === null || (typeof value === "string" && value.length <= 2000);
+}
+
+function isValidPhysicalFormats(value: unknown): value is PhysicalFormat[] {
+  return Array.isArray(value) && value.every(isPhysicalFormat) && new Set(value).size === value.length;
 }
 
 export async function POST(request: NextRequest) {
@@ -28,7 +33,7 @@ export async function POST(request: NextRequest) {
   }
 
   const body = await readJsonObject(request);
-  const allowedFields = new Set(["mbReleaseGroupId", "score", "listenMethod", "reviewText", "owned"]);
+  const allowedFields = new Set(["mbReleaseGroupId", "score", "listenMethod", "reviewText", "ownedFormats", "wantToOwnFormat"]);
   if (
     !body ||
     Object.keys(body).some((key) => !allowedFields.has(key)) ||
@@ -41,17 +46,19 @@ export async function POST(request: NextRequest) {
     typeof body.listenMethod !== "string" ||
     !LISTEN_METHODS.includes(body.listenMethod as ListenMethod) ||
     !isValidReviewText(body.reviewText) ||
-    (body.owned !== undefined && typeof body.owned !== "boolean")
+    (body.ownedFormats !== undefined && !isValidPhysicalFormats(body.ownedFormats)) ||
+    (body.wantToOwnFormat !== undefined && body.wantToOwnFormat !== null && !isPhysicalFormat(body.wantToOwnFormat))
   ) {
     return NextResponse.json({ error: "invalid_request_body" }, { status: 400 });
   }
 
-  const { mbReleaseGroupId, score, listenMethod, reviewText, owned } = body as {
+  const { mbReleaseGroupId, score, listenMethod, reviewText, ownedFormats, wantToOwnFormat } = body as {
     mbReleaseGroupId: string;
     score: number;
     listenMethod: ListenMethod;
     reviewText?: string | null;
-    owned?: boolean;
+    ownedFormats?: PhysicalFormat[];
+    wantToOwnFormat?: PhysicalFormat | null;
   };
 
   // Search (ticket #3) already caches every result into `albums`, so the
@@ -68,7 +75,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const rating = await upsertRating(
-      { userId: user.id, albumId: album.id, score, listenMethod, reviewText, owned },
+      { userId: user.id, albumId: album.id, score, listenMethod, reviewText, ownedFormats, wantToOwnFormat },
       { supabase: admin }
     );
     return NextResponse.json({ rating });

@@ -26,8 +26,12 @@ _Avoid_: Follow, Following (asymmetric relationships — not used here, Friendsh
 A pending, one-directional invitation from one User to another to form a Friendship. Declining a Friend Request or ending an existing Friendship is silent — the other party receives no notification of either. A User cannot send one to themselves. Sending one to a User who already has a pending Friend Request open toward you immediately resolves both into an accepted Friendship, rather than leaving two independent pending rows.
 
 **Owned**:
-A boolean flag on a Rating recording whether the user physically owns a copy of the album. Meaningful only when the Rating's listen method is `vinyl` or `cd` — always false and not editable for `streaming` or `other`. Set via a checkbox alongside listen method in the rate/edit flow. Visible on the Grid (ring border), the rating detail modal (pill badge), and the all-ratings list (badge).
-_Avoid_: applying Owned to non-physical listen methods; treating it as a richer format field (it's a flag on the existing Rating, not a new entity or a record of which format is owned)
+The physical formats in which a user owns an album: vinyl, CD, and other. Ownership is independent of the Listen method. The Grid marks a Rating as Owned when at least one physical format is owned; All Ratings can show the exact formats.
+_Avoid_: inferring ownership from how the album was listened to
+
+**Want to own**:
+A private wish attached to a Rating for one physical format (vinyl, CD, or other) the user wants to own. When that same format is marked Owned, the wish is cleared. It is separate from Want to listen, which contains unrated albums.
+_Avoid_: Want to listen; a wishlist for unrated albums; multiple wanted formats on one Rating
 
 **Want to listen**:
 A private, user-owned queue of albums the user has not rated yet. Items are added from album search results, shown newest first, and can be removed manually. Creating a Rating automatically removes that album from the user's queue. The list is not visible on public profiles.

@@ -92,29 +92,31 @@ describe("upsertRating", () => {
     ).rejects.toThrow(/1\.0.*10\.0/);
   });
 
-  it("saves owned for a physical listen method", async () => {
+  it("saves owned formats independently from the listen method and clears a matching wish", async () => {
     const supabase = createTestSupabaseClient();
     const userId = await createTestUser(supabase);
     const albumId = await createTestAlbum(supabase);
 
     const rating = await upsertRating(
-      { userId, albumId, score: 85, listenMethod: "vinyl", owned: true },
+      { userId, albumId, score: 85, listenMethod: "streaming", ownedFormats: ["vinyl"], wantToOwnFormat: "vinyl" },
       { supabase }
     );
 
-    expect(rating.owned).toBe(true);
+    expect(rating.ownedFormats).toEqual(["vinyl"]);
+    expect(rating.wantToOwnFormat).toBeNull();
   });
 
-  it("drops owned instead of saving it for a non-physical listen method", async () => {
+  it("saves a wanted format separately from the listen method", async () => {
     const supabase = createTestSupabaseClient();
     const userId = await createTestUser(supabase);
     const albumId = await createTestAlbum(supabase);
 
     const rating = await upsertRating(
-      { userId, albumId, score: 85, listenMethod: "streaming", owned: true },
+      { userId, albumId, score: 85, listenMethod: "streaming", wantToOwnFormat: "cd" },
       { supabase }
     );
 
-    expect(rating.owned).toBe(false);
+    expect(rating.ownedFormats).toEqual([]);
+    expect(rating.wantToOwnFormat).toBe("cd");
   });
 });

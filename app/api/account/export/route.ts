@@ -28,7 +28,7 @@ export async function GET() {
     const { data, error } = await admin
       .from("ratings")
       .select(
-        "id, score, listen_method, review_text, owned, created_at, updated_at, albums(mb_release_group_id, title, artist)"
+        "id, score, listen_method, review_text, owned_formats, want_to_own_format, created_at, updated_at, albums(mb_release_group_id, title, artist)"
       )
       .eq("user_id", user.id)
       .order("created_at", { ascending: true })

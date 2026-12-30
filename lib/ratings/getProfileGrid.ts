@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ListenMethod } from "./upsertRating";
+import type { PhysicalFormat } from "./physicalFormat";
 import type { SortBy } from "./getAllRatings";
 
 export type GridEntry = {
@@ -19,7 +20,7 @@ type RatingRow = {
   created_at: string;
   score: number;
   listen_method: ListenMethod;
-  owned: boolean;
+  owned_formats: PhysicalFormat[];
   albums: {
     mb_release_group_id: string;
     title: string;
@@ -40,7 +41,7 @@ export async function getProfileGrid(
   let query = supabase
     .from("ratings")
     .select(
-      "id, created_at, score, listen_method, owned, albums ( mb_release_group_id, title, artist, cover_url )"
+      "id, created_at, score, listen_method, owned_formats, albums ( mb_release_group_id, title, artist, cover_url )"
     )
     .eq("user_id", userId);
 
@@ -59,7 +60,7 @@ export async function getProfileGrid(
     createdAt: row.created_at,
     score: row.score,
     listenMethod: row.listen_method,
-    owned: row.owned,
+    owned: row.owned_formats.length > 0,
     mbReleaseGroupId: row.albums.mb_release_group_id,
     title: row.albums.title,
     artist: row.albums.artist,

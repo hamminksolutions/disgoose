@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ListenMethod } from "@/lib/ratings/upsertRating";
+import type { PhysicalFormat } from "@/lib/ratings/physicalFormat";
 import { RatingFields } from "../RatingFields";
 import { normalizeSearchText } from "@/lib/musicbrainz/relevance";
 
@@ -76,7 +77,8 @@ export function RateForm({ initialAlbum = null }: { initialAlbum?: Album | null 
   const [wantListError, setWantListError] = useState<string | null>(null);
   const [score, setScore] = useState(5);
   const [listenMethod, setListenMethod] = useState<ListenMethod>("streaming");
-  const [owned, setOwned] = useState(false);
+  const [ownedFormats, setOwnedFormats] = useState<PhysicalFormat[]>([]);
+  const [wantToOwnFormat, setWantToOwnFormat] = useState<PhysicalFormat | null>(null);
   const [reviewText, setReviewText] = useState("");
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -278,7 +280,8 @@ export function RateForm({ initialAlbum = null }: { initialAlbum?: Album | null 
           mbReleaseGroupId: selectedAlbum.mbReleaseGroupId,
           score: Math.round(score * 10),
           listenMethod,
-          owned,
+          ownedFormats,
+          wantToOwnFormat,
           reviewText: reviewText.length > 0 ? reviewText : null,
         }),
       });
@@ -327,8 +330,10 @@ export function RateForm({ initialAlbum = null }: { initialAlbum?: Album | null 
           onScoreChange={setScore}
           listenMethod={listenMethod}
           onListenMethodChange={setListenMethod}
-          owned={owned}
-          onOwnedChange={setOwned}
+          ownedFormats={ownedFormats}
+          onOwnedFormatsChange={setOwnedFormats}
+          wantToOwnFormat={wantToOwnFormat}
+          onWantToOwnFormatChange={setWantToOwnFormat}
           reviewText={reviewText}
           onReviewTextChange={setReviewText}
         />

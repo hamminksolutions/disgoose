@@ -1,3 +1,6 @@
+
+import { physicalFormatLabel, type PhysicalFormat } from "@/lib/ratings/physicalFormat";
+
 /**
  * Green pill badge marking a rating as owned — detail modal and the all-ratings list, alongside `ListenMethodBadge`.
  * Reserves its width when not owned by default, keeping the detail-modal badge aligned; list rows can opt out.
@@ -30,32 +33,11 @@ export function OwnedRing() {
   );
 }
 
-/** "I own this physical copy" checkbox row for the rate/edit flow — caller renders it only when the selected listen method is physical (vinyl/cd). */
-export function OwnedCheckbox({
-  checked,
-  onChange,
-}: {
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-}) {
+export function OwnedFormatsBadge({ formats }: { formats: PhysicalFormat[] }) {
+  if (formats.length === 0) return null;
   return (
-    <button
-      type="button"
-      role="checkbox"
-      aria-checked={checked}
-      onClick={() => onChange(!checked)}
-      className="flex items-center gap-[10px] rounded-xl bg-surface-raised px-[14px] py-[12px] text-left"
-    >
-      <span
-        className={`flex h-[20px] w-[20px] shrink-0 items-center justify-center rounded-sm border-2 border-accent ${
-          checked ? "bg-accent" : "bg-transparent"
-        }`}
-      >
-        {checked && <span className="h-[9px] w-[9px] bg-canvas" />}
-      </span>
-      <span className="text-[13.5px] font-semibold text-text-secondary">
-        I own this physical copy
-      </span>
-    </button>
+    <span className="inline-flex shrink-0 items-center rounded-full border-[1.5px] border-accent-secondary bg-accent-secondary/16 px-[9px] py-[4px] text-[11px] font-bold text-accent-secondary">
+      Owned · {formats.map(physicalFormatLabel).join(" + ")}
+    </span>
   );
 }
