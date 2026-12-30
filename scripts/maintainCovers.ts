@@ -39,7 +39,7 @@ async function main() {
   );
 
   const files = await fetchAll<{ name: string; metadata: { size?: number } | null }>(
-    (from, to) => supabase.storage.from(BUCKET).list("", { limit: PAGE_SIZE, offset: from })
+    (from, to) => supabase.storage.from(BUCKET).list("", { limit: to - from + 1, offset: from })
   );
   const remove = files.filter(({ name }) => !activeKeys.has(name));
   const keep = files.filter(({ name }) => activeKeys.has(name));

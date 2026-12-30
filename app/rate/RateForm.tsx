@@ -94,8 +94,6 @@ export function RateForm({ initialAlbum = null }: { initialAlbum?: Album | null 
   useEffect(() => {
     let active = true;
     if (!results || results.length === 0) {
-      setSavedAlbumIds(new Set());
-      setRatedAlbumIds(new Set());
       return () => { active = false; };
     }
     const ids = results.map(({ mbReleaseGroupId }) => mbReleaseGroupId);
@@ -179,6 +177,8 @@ export function RateForm({ initialAlbum = null }: { initialAlbum?: Album | null 
     setActiveArtist(artist);
     setSearchFailed(false);
     setNextOffset(null);
+    setSavedAlbumIds(new Set());
+    setRatedAlbumIds(new Set());
     setResults((previous) => previous?.filter((album) => normalizeSearchText(album.artist) === normalizeSearchText(artist.name)) ?? []);
     setSearchPartial(null);
     void loadDiscography(artist, 0, token);
@@ -222,6 +222,8 @@ export function RateForm({ initialAlbum = null }: { initialAlbum?: Album | null 
     searchRequestRef.current = controller;
     setIsSearching(true);
     setSearchFailed(false);
+    setSavedAlbumIds(new Set());
+    setRatedAlbumIds(new Set());
     setResults(null);
     setSearchPartial(null);
     setArtists([]);
