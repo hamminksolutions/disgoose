@@ -77,7 +77,7 @@ export function ProfileGrid({
 
   return (
     <>
-      <div className="mx-auto grid w-full max-w-screen-xl grid-cols-4 gap-[6px] sm:grid-cols-5 sm:gap-[10px]">
+      <div className="mx-auto grid w-full max-w-screen-xl grid-cols-4 gap-[6px] sm:grid-cols-5 sm:gap-[10px] md:grid-cols-8">
         {visibleEntries.map((entry) => (
           <button
             key={entry.ratingId}
