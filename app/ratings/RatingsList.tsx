@@ -59,12 +59,12 @@ export function RatingsList({
               </span>
               <div className="col-start-2 col-span-2 row-start-3 flex flex-wrap items-center gap-[6px] md:col-start-3 md:col-span-1 md:row-start-2 md:justify-end">
                 <OwnedFormatsBadge formats={entry.ownedFormats} />
-                <ListenMethodBadge listenMethod={entry.listenMethod} />
                 {entry.wantToOwnFormat && (
                   <span className="shrink-0 rounded-full border border-border px-[9px] py-[4px] text-[11px] font-medium text-text-secondary">
                     Want to own · {physicalFormatLabel(entry.wantToOwnFormat)}
                   </span>
                 )}
+                <ListenMethodBadge listenMethod={entry.listenMethod} />
               </div>
             </button>
           </li>
