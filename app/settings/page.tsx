@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
+import { getPendingRequests } from "@/lib/friendships/getPendingRequests";
 import { AvatarUpload } from "../AvatarUpload";
 import { DeleteAccountButton } from "../DeleteAccountButton";
 import { TopNav } from "../TopNav";
@@ -15,17 +16,17 @@ export default async function SettingsPage() {
   }
 
   const admin = createAdminSupabaseClient();
-  const { data: profile } = await admin
-    .from("users")
-    .select("username, avatar_url")
-    .eq("id", user.id)
-    .single();
+  const [{ data: profile }, pendingRequests] = await Promise.all([
+    admin.from("users").select("username, avatar_url").eq("id", user.id).single(),
+    getPendingRequests(user.id, { supabase: admin }),
+  ]);
 
   return (
     <>
       <TopNav
         username={profile?.username ?? user.email ?? "Account"}
         avatarUrl={profile?.avatar_url ?? null}
+        pendingRequests={pendingRequests}
       />
       <main className="flex flex-1 justify-center p-[16px]">
         <div className="flex w-full max-w-2xl flex-col gap-[28px] py-[28px]">

@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
+import { getPendingRequests } from "@/lib/friendships/getPendingRequests";
 import { RateForm } from "./RateForm";
 import { TopNav } from "../TopNav";
 
@@ -18,7 +19,7 @@ export default async function RatePage({
   }
   const params = await searchParams;
   const admin = createAdminSupabaseClient();
-  const [{ data: profile }, { data: album }] = await Promise.all([
+  const [{ data: profile }, { data: album }, pendingRequests] = await Promise.all([
     admin
     .from("users")
     .select("username, avatar_url")
@@ -27,6 +28,7 @@ export default async function RatePage({
     params.album && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(params.album)
       ? admin.from("albums").select("mb_release_group_id, title, artist, cover_url").eq("mb_release_group_id", params.album).maybeSingle()
       : Promise.resolve({ data: null }),
+    getPendingRequests(user.id, { supabase: admin }),
   ]);
 
   return (
@@ -34,6 +36,7 @@ export default async function RatePage({
       <TopNav
         username={profile?.username ?? user.email ?? "Account"}
         avatarUrl={profile?.avatar_url ?? null}
+        pendingRequests={pendingRequests}
       />
       <main className="flex flex-1 justify-center p-[16px]">
         <div className="w-full max-w-lg py-[28px]">

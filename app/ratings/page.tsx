@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { getAllRatings, type SortBy } from "@/lib/ratings/getAllRatings";
+import { getPendingRequests } from "@/lib/friendships/getPendingRequests";
 import { RatingsList } from "./RatingsList";
 import { RatingsControls } from "./RatingsControls";
 import { TopNav } from "../TopNav";
@@ -29,13 +30,14 @@ export default async function RatingsPage({
   const filterQuery = wantToOwnOnly ? "&wantToOwn=1" : "";
 
   const admin = createAdminSupabaseClient();
-  const [{ items, totalCount }, { data: profile }] = await Promise.all([
+  const [{ items, totalCount }, { data: profile }, pendingRequests] = await Promise.all([
     getAllRatings(
       user.id,
       { page, pageSize: PAGE_SIZE, sortBy, wantToOwnOnly },
       { supabase: admin }
     ),
     admin.from("users").select("username, avatar_url").eq("id", user.id).single(),
+    getPendingRequests(user.id, { supabase: admin }),
   ]);
   const totalPages = Math.ceil(totalCount / PAGE_SIZE);
 
@@ -45,6 +47,7 @@ export default async function RatingsPage({
         active="ratings"
         username={profile?.username ?? user.email ?? "Account"}
         avatarUrl={profile?.avatar_url ?? null}
+        pendingRequests={pendingRequests}
       />
       <main className="flex flex-1 justify-center p-[16px]">
       <div className="w-full max-w-2xl py-[28px]">

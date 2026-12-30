@@ -9,7 +9,6 @@ import { getPendingRequests } from "@/lib/friendships/getPendingRequests";
 import { ProfileGrid } from "./ProfileGrid";
 import { ProfileHeader } from "./ProfileHeader";
 import { ProfileInsights } from "./ProfileInsights";
-import { FriendRequestsBell } from "./FriendRequestsBell";
 import { TopNav } from "./TopNav";
 
 export default async function HomePage({
@@ -70,13 +69,13 @@ export default async function HomePage({
         active="profile"
         username={profile?.username ?? user.email ?? "Account"}
         avatarUrl={profile?.avatar_url ?? null}
+        pendingRequests={pendingRequests}
       />
       <main className="mx-auto flex w-full max-w-screen-xl flex-1 flex-col items-center gap-[12px] px-[16px] py-[16px] sm:px-[22px] lg:gap-[14px] lg:px-[28px] lg:py-[20px]">
         <div className="flex w-full items-center justify-between gap-[12px]">
           <p className="min-w-0 truncate font-heading text-[18px] font-semibold text-text-primary">
             {profile?.username ?? user.email}
           </p>
-          <FriendRequestsBell initialRequests={pendingRequests} />
         </div>
 
         {profile?.username && (
