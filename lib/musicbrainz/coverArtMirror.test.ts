@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { randomUUID } from "node:crypto";
+import sharp from "sharp";
 import { createCoverArtMirror } from "./coverArtMirror";
 import { createTestSupabaseClient } from "../supabase/testClient";
 
@@ -7,10 +8,15 @@ describe("createCoverArtMirror", () => {
   it("downloads the cover image and stores it in the covers bucket, returning its public URL", async () => {
     const supabase = createTestSupabaseClient();
     const mbReleaseGroupId = randomUUID();
-    const imageBytes = new Uint8Array([1, 2, 3, 4]);
+    const imageBytes = await sharp({
+      create: { width: 40, height: 40, channels: 3, background: "#f57038" },
+    }).png().toBuffer();
     const fetchImpl = vi.fn().mockResolvedValue({
       ok: true,
-      blob: async () => new Blob([imageBytes], { type: "image/png" }),
+      arrayBuffer: async () => imageBytes.buffer.slice(
+        imageBytes.byteOffset,
+        imageBytes.byteOffset + imageBytes.byteLength
+      ),
     });
     const mirror = createCoverArtMirror(fetchImpl);
 
@@ -27,7 +33,8 @@ describe("createCoverArtMirror", () => {
       .download(mbReleaseGroupId);
     expect(error).toBeNull();
     const stored = new Uint8Array(await data!.arrayBuffer());
-    expect(Array.from(stored)).toEqual(Array.from(imageBytes));
+    expect(stored.length).toBeLessThan(imageBytes.length);
+    expect(data!.type).toBe("image/webp");
   });
 
   it("returns null without touching storage when the source fetch fails", async () => {

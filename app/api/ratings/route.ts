@@ -1,14 +1,14 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { upsertRating, type ListenMethod } from "@/lib/ratings/upsertRating";
 import { readJsonObject } from "@/lib/http/readJsonObject";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { ratingsRateLimitResponse } from "./rateLimitGuard";
 import { isPhysicalFormat, type PhysicalFormat } from "@/lib/ratings/physicalFormat";
+import { persistAlbumCover } from "@/lib/musicbrainz/persistAlbumCover";
 
 const LISTEN_METHODS: ListenMethod[] = ["streaming", "cd", "vinyl", "other"];
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 function isValidReviewText(value: unknown): value is string | null | undefined {
   return value === undefined || value === null || (typeof value === "string" && value.length <= 2000);
 }
@@ -66,7 +66,7 @@ export async function POST(request: NextRequest) {
   // just resolves the client-facing mb_release_group_id to the internal id.
   const { data: album, error: albumError } = await admin
     .from("albums")
-    .select("id")
+    .select("id, mb_release_group_id, cover_url")
     .eq("mb_release_group_id", mbReleaseGroupId)
     .single();
   if (albumError || !album) {
@@ -78,6 +78,9 @@ export async function POST(request: NextRequest) {
       { userId: user.id, albumId: album.id, score, listenMethod, reviewText, ownedFormats, wantToOwnFormat },
       { supabase: admin }
     );
+    after(async () => {
+      await persistAlbumCover(mbReleaseGroupId, album.cover_url as string | null, { supabase: admin });
+    });
     return NextResponse.json({ rating });
   } catch (error) {
     return NextResponse.json(

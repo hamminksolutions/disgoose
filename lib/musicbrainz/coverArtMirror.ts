@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import sharp from "sharp";
 
 export type CoverArtMirror = {
   mirror: (
@@ -21,11 +22,18 @@ export function createCoverArtMirror(fetchImpl: typeof fetch): CoverArtMirror {
         const response = await fetchImpl(coverArtUrl);
         if (!response.ok) return null;
 
-        const blob = await response.blob();
+        const source = Buffer.from(await response.arrayBuffer());
+        if (source.byteLength === 0 || source.byteLength > 50 * 1024 * 1024) return null;
+
+        const optimized = await sharp(source, { limitInputPixels: 110_000_000 })
+          .rotate()
+          .resize(600, 600, { fit: "inside", withoutEnlargement: true })
+          .webp({ quality: 82, effort: 5 })
+          .toBuffer();
         const { error } = await supabase.storage
           .from(BUCKET)
-          .upload(mbReleaseGroupId, blob, {
-            contentType: blob.type || "image/jpeg",
+          .upload(mbReleaseGroupId, optimized, {
+            contentType: "image/webp",
             upsert: true,
           });
         if (error) return null;

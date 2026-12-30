@@ -1,9 +1,7 @@
-# Mirror cover art to own storage instead of direct-linking
+# Mirror rated covers to own storage
 
-**2026-12-28 update:** The search and album selection UI may use a small Cover Art Archive preview while a mirror is unavailable. The preview URL is derived in the browser. The stored `cover_url` continues to point to Supabase Storage for profile and rating views.
+**2026-12-28 update:** Search results keep Cover Art Archive URLs in the album metadata cache. Disgoose copies a cover into Supabase Storage only after a user rates that album. The copy is orientation-corrected, limited to 600 × 600 pixels, and encoded as WebP. This keeps the profile grid independent of Cover Art Archive for rated albums without storing every album a person merely searches.
 
-`02-technisch-plan.md` originally settled on direct-linking cover URLs from Cover Art Archive for v1 ("direct linking is fine, with caching of the URL in your database") — reasonable for a PoC with a handful of users. Moving to v1, this is reversed: on first cache of an album, the cover image is downloaded once and stored in Supabase Storage; `albums.cover_url` now points at that own-storage location, not at `coverartarchive.org`.
+Ratings and Want to listen entries identify the covers worth retaining. A maintenance script previews which existing cover objects are still in use, then can optimize those covers and remove search-only objects. Before deletion it clears the corresponding storage URLs from album metadata. Search can populate those URLs from Cover Art Archive again without mirroring the image.
 
-Reason for the reversal: the profile grid loads 40 covers per view, directly from a third-party archive whose uptime/latency Disgoose has no control over — visually, the whole app degrades (broken images across the grid) whenever Cover Art Archive hiccups, even though the app's own database and API are fine. Mirroring is a small extension of the caching that already happens (`albums.cached_at`), and lets covers be served through Next.js's own image optimization (resizing for grid thumbnails vs. the full-size popup) instead of whatever format Cover Art Archive happens to return.
-
-Consequence: adding an album now does one extra write (image download + storage upload) beyond the existing metadata cache. Existing cached rows created before this decision point at Cover Art Archive directly and need a backfill migration to re-point them at mirrored copies.
+If copying a cover after a rating fails, the external URL remains available as a fallback. The rating save does not depend on image storage being available.

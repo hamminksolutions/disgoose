@@ -1,5 +1,4 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { CoverArtMirror } from "./coverArtMirror";
 import { rankCachedSearchResults } from "./client";
 
 export type Album = {
@@ -128,29 +127,23 @@ export async function searchCachedAlbums(
   })), query).map(({ id }) => rowToAlbum(rows.get(id)!));
 }
 
-// Finds cover art for a release-group not yet in our cache and, if a mirror
-// is configured, replaces the Cover Art Archive URL with our own mirrored
-// copy so cover_url never points at a third party once mirroring is wired up.
+// Search results keep the public Cover Art Archive URL in the album cache.
+// A Disgoose copy is only made after the album is rated.
 async function fetchCoverUrl(
   mbReleaseGroupId: string,
   {
     coverArt,
-    coverMirror,
-    supabase,
-  }: { coverArt?: CoverArtClient; coverMirror?: CoverArtMirror; supabase: SupabaseClient }
+  }: { coverArt?: CoverArtClient }
 ): Promise<string | null> {
-  const coverArtUrl = coverArt ? await coverArt.getCoverUrl(mbReleaseGroupId) : null;
-  if (!coverArtUrl || !coverMirror) return coverArtUrl;
-  return coverMirror.mirror(coverArtUrl, mbReleaseGroupId, { supabase });
+  return coverArt ? coverArt.getCoverUrl(mbReleaseGroupId) : null;
 }
 
 async function resolveAlbum(
   result: SearchReleaseGroup,
   {
     coverArt,
-    coverMirror,
     supabase,
-  }: { coverArt?: CoverArtClient; coverMirror?: CoverArtMirror; supabase?: SupabaseClient }
+  }: { coverArt?: CoverArtClient; supabase?: SupabaseClient }
 ): Promise<Album> {
   let coverUrl: string | null = null;
 
@@ -159,7 +152,7 @@ async function resolveAlbum(
     if (cached?.coverUrl) {
       coverUrl = cached.coverUrl;
     } else {
-      coverUrl = await fetchCoverUrl(result.id, { coverArt, coverMirror, supabase });
+      coverUrl = await fetchCoverUrl(result.id, { coverArt });
       if (cached) {
         if (coverUrl) {
           await supabase
@@ -205,9 +198,8 @@ export async function cacheSearchCovers(
   albums: Album[],
   {
     coverArt,
-    coverMirror,
     supabase,
-  }: { coverArt?: CoverArtClient; coverMirror?: CoverArtMirror; supabase: SupabaseClient }
+  }: { coverArt?: CoverArtClient; supabase: SupabaseClient }
 ): Promise<void> {
   const uncached = albums.filter(({ coverUrl }) => !coverUrl).slice(0, 25);
 
@@ -218,7 +210,7 @@ export async function cacheSearchCovers(
       while (nextIndex < uncached.length) {
         const { mbReleaseGroupId } = uncached[nextIndex++];
         try {
-          const coverUrl = await fetchCoverUrl(mbReleaseGroupId, { coverArt, coverMirror, supabase });
+          const coverUrl = await fetchCoverUrl(mbReleaseGroupId, { coverArt });
           if (coverUrl) {
             await supabase.from("albums").update({ cover_url: coverUrl })
               .eq("mb_release_group_id", mbReleaseGroupId).is("cover_url", null);
@@ -237,12 +229,10 @@ export async function searchAlbums(
   {
     musicbrainz,
     coverArt,
-    coverMirror,
     supabase,
   }: {
     musicbrainz: MusicBrainzClient;
     coverArt?: CoverArtClient;
-    coverMirror?: CoverArtMirror;
     supabase?: SupabaseClient;
   }
 ): Promise<Album[]> {
@@ -252,6 +242,6 @@ export async function searchAlbums(
   // round-trip, and doing those one at a time made a 25-result search take
   // 10-20+ seconds.
   return Promise.all(
-    results.map((result) => resolveAlbum(result, { coverArt, coverMirror, supabase }))
+    results.map((result) => resolveAlbum(result, { coverArt, supabase }))
   );
 }

@@ -11,7 +11,7 @@
 - Next.js 16.2.12 App Router; React 19.2; TypeScript 5 strict mode; Tailwind CSS 4.
 - Supabase Auth, Postgres and Storage via `@supabase/ssr` and `@supabase/supabase-js`.
 - Vitest 4 unit/integration suites; Playwright 1.62 browser suite; ESLint 9; Sentry 10.
-- Scripts: `dev`, `build`, `start`, `lint`, `test`, `test:e2e`, `backfill:covers`.
+- Scripts: `dev`, `build`, `start`, `lint`, `test`, `test:e2e`, `covers:maintenance` (preview by default; `--apply` is destructive).
 - Node engine: `>=22.0.0`; CI uses Node from `package.json`.
 
 ## Main areas
@@ -24,7 +24,7 @@
 
 ## Implemented functionality evidenced in source/specs
 
-Registration/login/reset, profile lookup, rating create/update/delete, score and listen method, review visibility gated by owner/friendship, 40-most-recent grid, paginated ratings, friendship requests, physical-owned flag, profile/avatar settings, album search and cache, cover mirroring/backfill, per-user rating rate limits, and Sentry configuration.
+Registration/login/reset, profile lookup, rating create/update/delete, score and listen method, review visibility gated by owner/friendship, 40-most-recent grid, paginated ratings, friendship requests, physical-owned flag, profile/avatar settings, album search and cache, cover mirroring for rated/wanted albums, cover maintenance, per-user rating rate limits, and Sentry configuration.
 
 Application behavior in production is **not fully verified**. The README documents local, staging and production Supabase projects and a Vercel production integration. Read-only Vercel metadata showed a recent ready production deployment at the audited commit. After Supabase production `albumcollectie` was reactivated, live grant/RLS/Storage metadata was inspected; see [06_DATABASE_AND_SECURITY_AUDIT.md](06_DATABASE_AND_SECURITY_AUDIT.md).
 

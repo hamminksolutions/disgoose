@@ -1,7 +1,8 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { readJsonObject } from "@/lib/http/readJsonObject";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
+import { persistAlbumCover } from "@/lib/musicbrainz/persistAlbumCover";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ALLOWED_FIELDS = new Set(["mbReleaseGroupId"]);
@@ -65,7 +66,7 @@ export async function POST(request: NextRequest) {
   const admin = createAdminSupabaseClient();
   const { data: album, error: albumError } = await admin
     .from("albums")
-    .select("id")
+    .select("id, cover_url")
     .eq("mb_release_group_id", body.mbReleaseGroupId)
     .maybeSingle();
   if (albumError || !album) return NextResponse.json({ error: "album_not_found" }, { status: 404 });
@@ -84,6 +85,9 @@ export async function POST(request: NextRequest) {
     { onConflict: "user_id,album_id", ignoreDuplicates: true }
   );
   if (error) return NextResponse.json({ error: "could_not_add_album" }, { status: 500 });
+  after(async () => {
+    await persistAlbumCover(body.mbReleaseGroupId as string, album.cover_url as string | null, { supabase: admin });
+  });
   return NextResponse.json({ saved: true });
 }
 

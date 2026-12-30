@@ -4,7 +4,6 @@ import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { createMusicBrainzClient } from "@/lib/musicbrainz/client";
 import { createListenBrainzClient, getPopularAlbumHints, getPopularitySnapshot, interleavePopularAlbums, type ArtistWithAlbums } from "@/lib/musicbrainz/listenBrainz";
 import { createCoverArtClient } from "@/lib/musicbrainz/coverArtClient";
-import { createCoverArtMirror } from "@/lib/musicbrainz/coverArtMirror";
 import { createRateLimitedMusicBrainzFetch } from "@/lib/musicbrainz/rateLimitedFetch";
 import { cacheSearchCovers, getAlbumsByArtistNames, prepareSearchResults, searchCachedAlbums } from "@/lib/musicbrainz/searchAlbums";
 import { artistNameMatch, normalizeSearchText } from "@/lib/musicbrainz/relevance";
@@ -183,18 +182,13 @@ export async function GET(request: NextRequest) {
       const page = await artistDiscography(artistId, Number(rawOffset));
       const albums = await prepareSearchResults(page.results, { supabase });
       if (albums.some(({ coverUrl }) => !coverUrl)) {
-        after(() => cacheSearchCovers(albums, { coverArt: createCoverArtClient(fetchCover),
-          coverMirror: createCoverArtMirror(fetchCover), supabase }));
+      after(() => cacheSearchCovers(albums, { coverArt: createCoverArtClient(fetchCover), supabase }));
       }
       return NextResponse.json({ albums, nextOffset: page.nextOffset, total: page.total });
     }
     const { albums, partial } = await findSearchAlbums(query.normalize("NFC").replace(/\s+/gu, " ").toLowerCase(), supabase);
     if (albums.some(({ coverUrl }) => !coverUrl)) {
-      after(() => cacheSearchCovers(albums, {
-        coverArt: createCoverArtClient(fetchCover),
-        coverMirror: createCoverArtMirror(fetchCover),
-        supabase,
-      }));
+      after(() => cacheSearchCovers(albums, { coverArt: createCoverArtClient(fetchCover), supabase }));
     }
     return NextResponse.json({ albums, partial,
       artists: getPopularitySnapshot(query).map(({ id, name }) => ({ id, name })) }, {

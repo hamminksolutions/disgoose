@@ -42,7 +42,7 @@ For v1, MusicBrainz + Cover Art Archive is therefore the best choice: freely acc
 - **Search:** `https://musicbrainz.org/ws/2/release-group/?query=...&fmt=json` — search at the **release-group** level (the "album" itself), not the **release** level (a specific pressing/reissue), otherwise you get duplicates of the same album in results.
 - **Covers:** Cover Art Archive, linked via MBID. Not every release-group has art — build in a fallback placeholder.
 - **Important:** MusicBrainz asks for a proper `User-Agent` header with your app name and contact info, and expects reasonable use (no abuse with bursts of requests). Cache aggressively in your own database, therefore: once an album has been looked up/added by a user, store title/artist/cover URL locally so you don't query MusicBrainz/Cover Art Archive again on every profile view.
-- **Cover hosting:** covers are mirrored to Supabase Storage on first cache of an album, not linked directly to Cover Art Archive. See [ADR-0004](adr/0004-mirror-cover-art-to-own-storage.md) for why the original "direct linking is fine for v1" call was reversed. Albums already cached from the PoC period (still pointing directly at Cover Art Archive) are migrated by a one-off backfill script run once before launch — not a lazy re-mirror on next access, since the PoC-era cache is small enough that a bounded one-time pass is simpler than adding self-healing logic to the read path.
+- **Cover hosting:** search-only album covers link to Cover Art Archive and do not consume Supabase Storage. After a rating is saved, the cover is mirrored to Supabase Storage, resized to at most 600 × 600, and encoded as WebP. See [ADR-0004](adr/0004-mirror-cover-art-to-own-storage.md). Want to listen entries also keep their cover in storage during cleanup.
 
 ## 4. Data model (v1)
 
@@ -60,7 +60,7 @@ albums
   lastfm_url            text nullable         -- reserved for later expansion, not used in v1
   title                 text
   artist                text
-  cover_url             text nullable   -- points at Supabase Storage (mirrored), not Cover Art Archive directly — see ADR-0004
+  cover_url             text nullable   -- Cover Art Archive URL until a rating is saved, then a compact Supabase Storage URL — see ADR-0004
   cached_at             timestamptz
 
 ratings
@@ -106,8 +106,8 @@ By proxying yourself (instead of letting the frontend query MusicBrainz directly
 
 ## 6. Non-functional requirements
 
-- **Resilience:** if MusicBrainz/Cover Art Archive is temporarily unreachable, the app must still show existing profiles/grids (since that data lives in your own database) — only *adding new albums* fails temporarily. Already handled in the UI (retry affordance on search failure).
-- **Performance:** the grid loads 40 covers at once — use image lazy-loading and Next.js's built-in image optimization, now straightforward since covers are mirrored to Supabase Storage (ADR-0004) instead of an external host.
+- **Resilience:** if MusicBrainz/Cover Art Archive is temporarily unreachable, rated profile covers continue to load from Supabase Storage. Unrated search-only covers may be unavailable until the archive recovers.
+- **Performance:** the grid loads 40 covers at once. Stored covers are compact WebP images; use lazy-loading in the UI.
 - **Privacy/GDPR:** the production Supabase project is provisioned in the EU region (confirmed). A minimal privacy statement is needed, and account deletion (`DELETE /api/account`, section 5) is self-service, not a manual support task.
 - **Observability:** error tracking (e.g. Sentry) so a production failure (an unhandled MusicBrainz timeout, a failed cover upload) surfaces as an alert, not a support ticket.
 - **CI:** GitHub Actions, one workflow with two parallel jobs, triggered on every PR and on push to `master`: (a) lint + `tsc --noEmit` + `vitest run` (fast), (b) the Playwright e2e suite (slower, kept separate so it doesn't gate the fast job's turnaround). Node version matches whatever the Vercel project build uses, not an independently pinned number. Both jobs are required status checks in branch protection on `master` — no merge if either fails.
