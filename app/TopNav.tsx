@@ -69,7 +69,7 @@ export function TopNav({
   return (
     <nav
       aria-label="Primary navigation"
-      className="flex w-full flex-col gap-[8px] border-b border-border pl-[max(14px,env(safe-area-inset-left))] pr-[max(14px,env(safe-area-inset-right))] pt-[max(10px,env(safe-area-inset-top))] pb-[10px] sm:pl-[max(22px,env(safe-area-inset-left))] sm:pr-[max(22px,env(safe-area-inset-right))] sm:pt-[max(12px,env(safe-area-inset-top))] sm:pb-[12px] lg:flex-row lg:items-center lg:justify-between lg:gap-[12px] lg:px-[28px] lg:py-[16px]"
+      className="flex w-full flex-col gap-[8px] border-b border-border pl-[max(14px,env(safe-area-inset-left))] pr-[max(14px,env(safe-area-inset-right))] pt-[max(44px,env(safe-area-inset-top))] pb-[10px] sm:pl-[max(22px,env(safe-area-inset-left))] sm:pr-[max(22px,env(safe-area-inset-right))] sm:pt-[max(44px,env(safe-area-inset-top))] sm:pb-[12px] lg:flex-row lg:items-center lg:justify-between lg:gap-[12px] lg:px-[28px] lg:py-[16px]"
     >
       <div className="flex w-full min-w-0 items-center justify-between gap-[10px] lg:hidden">
         <Link href="/" className="flex shrink-0 items-center gap-[9px]">
