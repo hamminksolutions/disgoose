@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import type { PendingRequest } from "@/lib/friendships/getPendingRequests";
 import { Avatar } from "./Avatar";
 import { LogoutConfirmButton } from "./LogoutConfirmButton";
@@ -109,14 +109,8 @@ export function HeaderActions({
   const router = useRouter();
   const [requests, setRequests] = useState(initialRequests);
   const [requestsOpen, setRequestsOpen] = useState(false);
-  const accountDetailsRef = useRef<HTMLDetailsElement>(null);
   const count = requests.length;
   const countLabel = count > 9 ? "9+" : String(count);
-
-  function openRequests() {
-    accountDetailsRef.current?.removeAttribute("open");
-    setRequestsOpen(true);
-  }
 
   return (
     <div className={`relative flex shrink-0 items-center gap-[8px] ${className}`}>
@@ -142,29 +136,17 @@ export function HeaderActions({
         {count > 0 && <span aria-hidden="true" className="absolute -right-[4px] -top-[4px] flex h-[19px] min-w-[19px] items-center justify-center rounded-full bg-accent px-[4px] text-[10px] font-bold text-canvas">{countLabel}</span>}
       </button>
 
-      <details ref={accountDetailsRef} className="group relative shrink-0">
+      <details className="group relative shrink-0">
         <summary
-          aria-label={`Account menu for ${username}${count ? `, ${count} pending friend requests` : ""}`}
+          aria-label={`Account menu for ${username}`}
           className="relative flex h-[42px] cursor-pointer list-none items-center gap-[8px] rounded-full border border-border px-[5px] pr-[10px] text-[13px] font-semibold text-text-secondary hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden"
         >
-          <span className="relative block h-[32px] w-[32px] shrink-0">
-            <Avatar avatarUrl={avatarUrl} username={username} size={32} />
-            {count > 0 && <span aria-hidden="true" className="absolute -right-[4px] -top-[4px] flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-accent px-[3px] text-[9px] font-bold text-canvas">{countLabel}</span>}
-          </span>
+          <Avatar avatarUrl={avatarUrl} username={username} size={32} />
           <span className="hidden lg:inline">{username}</span>
           <svg aria-hidden="true" viewBox="0 0 16 16" className="hidden h-[12px] w-[12px] fill-current lg:block"><path d="m3 5.5 5 5 5-5z" /></svg>
         </summary>
         <div className="absolute right-0 top-[48px] z-50 flex w-[240px] flex-col gap-[4px] rounded-xl border border-border bg-surface-raised p-[10px] shadow-xl">
           <p className="truncate px-[10px] py-[6px] text-[12px] text-text-muted">{username}</p>
-          <button
-            type="button"
-            onClick={openRequests}
-            className="flex min-h-[38px] w-full items-center gap-[9px] rounded-lg px-[10px] py-[9px] text-left text-[13px] text-text-primary hover:bg-surface focus-visible:outline-2 focus-visible:outline-accent"
-          >
-            <BellIcon />
-            <span className="flex-1">Friend requests</span>
-            {count > 0 && <span className="rounded-full bg-accent px-[7px] py-[2px] text-[10px] font-bold text-canvas">{countLabel}</span>}
-          </button>
           <Link href="/settings" className="rounded-lg px-[10px] py-[9px] text-[13px] text-text-primary hover:bg-surface">Settings</Link>
           <div className="my-[4px] border-t border-border" />
           <LogoutConfirmButton />
