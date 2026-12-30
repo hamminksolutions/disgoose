@@ -28,7 +28,7 @@ export function FriendRequestsBell({ initialRequests }: { initialRequests: Pendi
   }
 
   return (
-    <div className="fixed right-[16px] top-[93px] z-40">
+    <div className="relative z-40 shrink-0">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
