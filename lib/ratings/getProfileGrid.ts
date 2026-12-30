@@ -46,8 +46,8 @@ export async function getProfileGrid(
     .eq("user_id", userId);
 
   query = sortBy === "highest_rated"
-    ? query.order("score", { ascending: false }).order("created_at", { ascending: false })
-    : query.order("created_at", { ascending: false });
+    ? query.order("score", { ascending: false }).order("created_at", { ascending: false }).order("id", { ascending: false })
+    : query.order("created_at", { ascending: false }).order("id", { ascending: false });
 
   const { data, error } = await query.range(offset, offset + limit - 1);
 

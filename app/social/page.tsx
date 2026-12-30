@@ -2,8 +2,8 @@ import { redirect } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { getFriends } from "@/lib/friendships/getFriends";
-import { AddFriendForm } from "../AddFriendForm";
-import { FriendsList } from "../FriendsList";
+import { getActivityFeed } from "@/lib/social/getActivityFeed";
+import { SocialPageContent } from "./SocialPageContent";
 import { TopNav } from "../TopNav";
 
 export default async function SocialPage() {
@@ -16,10 +16,12 @@ export default async function SocialPage() {
   }
 
   const admin = createAdminSupabaseClient();
-  const [friends, { data: profile }] = await Promise.all([
+  const [friends, feedRows, { data: profile }] = await Promise.all([
     getFriends(user.id, { supabase: admin }),
+    getActivityFeed(user.id, { supabase: admin, limit: 21 }),
     admin.from("users").select("username, avatar_url").eq("id", user.id).single(),
   ]);
+  const initialItems = feedRows.slice(0, 20);
 
   return (
     <>
@@ -31,14 +33,7 @@ export default async function SocialPage() {
       <main className="flex flex-1 justify-center p-[16px]">
         <div className="flex w-full max-w-2xl flex-col gap-[18px] py-[28px]">
           <h1 className="font-heading text-[22px] font-bold text-text-primary">Social</h1>
-
-          <AddFriendForm />
-
-          {friends.length === 0 ? (
-            <p className="text-[13px] text-text-muted">No friends yet — add one above.</p>
-          ) : (
-            <FriendsList initialFriends={friends} />
-          )}
+          <SocialPageContent initialItems={initialItems} initialHasMore={feedRows.length > 20} friends={friends} />
         </div>
       </main>
     </>

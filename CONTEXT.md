@@ -39,3 +39,9 @@ _Avoid_: treating queued albums as ratings or exposing the private queue through
 
 **Rating insights**:
 Public profile summaries derived from the user's existing public scores and cached artist names: counts in ten score bands (1.0–1.9 through 10.0) and the five artists with the most rated albums, with rating count and average score. Artist grouping uses the cached artist display string.
+
+**Activity feed**:
+The Social page's newest-first list of dated actions from currently accepted Friends. It starts at the feature launch; it does not backfill older Ratings. Items are read-only and link to the current Rating when it still exists. A newly accepted Friendship only exposes events from its acceptance time onward.
+
+**Rating activity event**:
+An immutable record of one Rating save that adds or removes a Rating, changes its score or review, or changes owned physical formats. One save is one event, so a score/review change can include simultaneous ownership changes. Events retain album identity and event-time ranking facts, but not old review text; the feed reads the current review for existing Ratings. Deleting a Rating leaves a removal event with album details.

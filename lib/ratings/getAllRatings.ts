@@ -59,8 +59,8 @@ export async function getAllRatings(
 
   query =
     sortBy === "highest_rated"
-      ? query.order("score", { ascending: false }).order("created_at", { ascending: false })
-      : query.order("created_at", { ascending: false });
+      ? query.order("score", { ascending: false }).order("created_at", { ascending: false }).order("id", { ascending: false })
+      : query.order("created_at", { ascending: false }).order("id", { ascending: false });
 
   const { data, count, error } = await query.range(from, to);
 
