@@ -4,6 +4,7 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { getAllRatings, type SortBy } from "@/lib/ratings/getAllRatings";
 import { RatingsList } from "./RatingsList";
+import { RatingsControls } from "./RatingsControls";
 import { TopNav } from "../TopNav";
 
 const PAGE_SIZE = 20;
@@ -36,7 +37,7 @@ export default async function RatingsPage({
     ),
     admin.from("users").select("username, avatar_url").eq("id", user.id).single(),
   ]);
-  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+  const totalPages = Math.ceil(totalCount / PAGE_SIZE);
 
   return (
     <>
@@ -51,37 +52,18 @@ export default async function RatingsPage({
           All ratings
         </h1>
 
-        <div className="mb-[14px] flex flex-wrap gap-[8px]">
-          <Link
-            href={`/ratings?sortBy=newest${filterQuery}`}
-            className={`rounded-full border px-[12px] py-[6px] text-[13px] ${
-              sortBy === "newest" ? "border-accent bg-accent text-canvas" : "border-border text-text-secondary"
-            }`}
-          >
-            Newest first
-          </Link>
-          <Link
-            href={`/ratings?sortBy=highest_rated${filterQuery}`}
-            className={`rounded-full border px-[12px] py-[6px] text-[13px] ${
-              sortBy === "highest_rated"
-                ? "border-accent bg-accent text-canvas"
-                : "border-border text-text-secondary"
-            }`}
-          >
-            Highest rated
-          </Link>
-          <Link
-            href={wantToOwnOnly ? `/ratings?sortBy=${sortBy}` : `/ratings?sortBy=${sortBy}&wantToOwn=1`}
-            aria-pressed={wantToOwnOnly}
-            className={`rounded-full border px-[12px] py-[6px] text-[13px] ${wantToOwnOnly ? "border-accent bg-accent text-canvas" : "border-border text-text-secondary"}`}
-          >
-            Want to own
-          </Link>
-        </div>
+        <RatingsControls sortBy={sortBy} wantToOwnOnly={wantToOwnOnly} />
 
-        <RatingsList items={items} />
+        <RatingsList
+          items={items}
+          emptyMessage={
+            wantToOwnOnly
+              ? "No rated albums are marked Want to own yet."
+              : "No ratings yet."
+          }
+        />
 
-        <div className="mt-[16px] flex items-center justify-center gap-[12px]">
+        {totalPages > 0 && <div className="mt-[16px] flex items-center justify-center gap-[12px]">
           {page > 1 && (
             <Link
               href={`/ratings?sortBy=${sortBy}${filterQuery}&page=${page - 1}`}
@@ -101,7 +83,7 @@ export default async function RatingsPage({
               Next →
             </Link>
           )}
-        </div>
+        </div>}
       </div>
       </main>
     </>

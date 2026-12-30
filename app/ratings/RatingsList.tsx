@@ -18,11 +18,17 @@ const ratedDateFormatter = new Intl.DateTimeFormat("en", {
   timeZone: "UTC",
 });
 
-export function RatingsList({ items }: { items: AllRatingEntry[] }) {
+export function RatingsList({
+  items,
+  emptyMessage = "No ratings yet.",
+}: {
+  items: AllRatingEntry[];
+  emptyMessage?: string;
+}) {
   const [openRatingId, setOpenRatingId] = useState<string | null>(null);
 
   if (items.length === 0) {
-    return <p className="text-[13px] text-text-muted">No ratings yet.</p>;
+    return <p className="text-[13px] text-text-muted">{emptyMessage}</p>;
   }
 
   return (
@@ -48,7 +54,7 @@ export function RatingsList({ items }: { items: AllRatingEntry[] }) {
                   Rated {ratedDateFormatter.format(new Date(entry.createdAt))}
                 </p>
               </div>
-              <span className="col-start-3 row-start-1 shrink-0 self-start rounded-full bg-accent px-[8px] py-[3px] text-[12.5px] font-semibold text-canvas">
+              <span className="col-start-3 row-start-1 inline-flex w-fit shrink-0 justify-self-end self-start rounded-full bg-accent px-[8px] py-[3px] text-[12.5px] font-semibold text-canvas">
                 {formatScore(entry.score)}
               </span>
               <div className="col-start-2 col-span-2 row-start-3 flex flex-wrap items-center gap-[6px] md:col-start-3 md:col-span-1 md:row-start-2 md:justify-end">

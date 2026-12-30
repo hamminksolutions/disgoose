@@ -7,14 +7,21 @@ export function ProfileInsights({ stats, insights }: { stats: RatingStats; insig
   const maxCount = Math.max(1, ...insights.scoreDistribution.map(({ count }) => count));
 
   return (
-    <section
-      aria-labelledby="profile-insights-title"
-      className="w-full rounded-xl border border-border bg-surface p-[14px] sm:p-[18px]"
-    >
-      <h2 id="profile-insights-title" className="mb-[12px] font-heading text-[16px] font-bold text-text-primary">
-        Rating insights
-      </h2>
-      <div className="grid gap-[18px] sm:grid-cols-2 sm:gap-[24px]">
+    <details className="group w-full rounded-xl border border-border bg-surface">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-[12px] rounded-xl px-[14px] py-[12px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden sm:px-[18px]">
+        <span className="min-w-0">
+          <span className="block font-heading text-[14px] font-bold text-text-primary">Rating insights</span>
+          <span className="mt-[2px] block text-[11px] text-text-muted">Score distribution and top artists</span>
+        </span>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 16 16"
+          className="h-[14px] w-[14px] shrink-0 fill-text-muted transition-transform group-open:rotate-180"
+        >
+          <path d="m3 5.5 5 5 5-5z" />
+        </svg>
+      </summary>
+      <div className="grid gap-[18px] border-t border-border px-[14px] py-[14px] sm:grid-cols-2 sm:gap-[24px] sm:px-[18px]">
         <div>
           <h3 className="mb-[8px] text-[12px] font-semibold text-text-secondary">Rating distribution</h3>
           <ol className="flex h-[76px] items-end gap-[5px]">
@@ -54,6 +61,6 @@ export function ProfileInsights({ stats, insights }: { stats: RatingStats; insig
           )}
         </div>
       </div>
-    </section>
+    </details>
   );
 }
