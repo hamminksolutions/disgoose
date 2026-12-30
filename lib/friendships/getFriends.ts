@@ -4,6 +4,7 @@ export type Friend = {
   friendshipId: string;
   userId: string;
   username: string;
+  avatarUrl: string | null;
 };
 
 export async function getFriends(
@@ -27,19 +28,21 @@ export async function getFriends(
   );
   const { data: users, error: usersError } = await supabase
     .from("users")
-    .select("id, username")
+    .select("id, username, avatar_url")
     .in("id", friendIds);
   if (usersError) {
-    throw new Error(`Could not load friend usernames: ${usersError.message}`);
+    throw new Error(`Could not load friend profiles: ${usersError.message}`);
   }
-  const usernameById = new Map(users.map((u) => [u.id, u.username]));
+  const userById = new Map(users.map((u) => [u.id, u]));
 
   return friendships.map((f) => {
     const friendId = f.requester_id === userId ? f.addressee_id : f.requester_id;
+    const friend = userById.get(friendId);
     return {
       friendshipId: f.id,
       userId: friendId,
-      username: usernameById.get(friendId) ?? "unknown",
+      username: friend?.username ?? "unknown",
+      avatarUrl: friend?.avatar_url ?? null,
     };
   });
 }
