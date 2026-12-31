@@ -1,6 +1,6 @@
 # Luisterstatistieken voor Disgoose
 
-Bevestigde productscope uit de grillingsessie. Werkbranch `feature/listening-statistics` vanaf `development`. Onderzoek bijgewerkt op 31 december 2026.
+Bevestigde productspecificatie uit de grillingsessies, inclusief trackselectie en privétoevoegingen. Werkbranch `feature/listening-statistics` vanaf `development`. Onderzoek bijgewerkt op 31 december 2026.
 
 ## Probleem en belofte
 
@@ -21,11 +21,11 @@ De oorspronkelijke route waarbij een fysieke luisterbeurt als stream bij een aan
 
 ## Vinyl loggen
 
-- Een album krijgt de aparte actie **Geluisterd**. De standaard is **heel album**, **nu**. Opslaan van een hele plaat vereist één korte bevestiging. Half en kwart tonen pas dan de keuzes voor LP, kant of tracks.
+- Een album krijgt de aparte actie **Geluisterd**. **Hele plaat geluisterd** blijft de snelle route en gebruikt standaard **nu**. **Nummers kiezen** opent voor elke nieuwe sessie met lege checkboxen. De gebruiker vinkt alleen aan wat die heeft geluisterd. Ieder vinkje telt bij het opslaan als één trackbeurt. Een herhaling binnen dezelfde sessie of een luisterbeurt van een deel van één track heeft in deze versie geen aparte invoer. Een halve of kwart plaat is geen aparte registratie.
 - De gebruiker kan een datum in het verleden kiezen en eigen sessies bekijken, corrigeren en verwijderen. Een correctie werkt door in de statistieken. De actie verandert geen rating, Want to listen-item of feedbericht.
 - Een volledige sessie kan aan een album worden gekoppeld zonder een exacte editie. Toon nummers in trackstatistieken zodra de gebruiker een betrouwbare tracklijst heeft bevestigd.
-- Bij een deel hangt de indeling af van wat fysiek is afgespeeld. Op een dubbel-LP kunnen LP 1 en LP 2 ieder een helft zijn en de vier kanten ieder een kwart. LP 1 van 38 minuten blijft een helft, ook als LP 2 maar 22 minuten duurt. Bij bekende edities laat de app zien welke nummers bij de gekozen drager of kant horen. Bij een afwijkende of onbekende editie mag de gebruiker de gespeelde nummers bevestigen. De app kan ook alleen de albumsessie vastleggen.
-- Voor bevestigde nummers is de opgetelde catalogusduur een **schatting** van de vinylminuten. Bij een deel zonder betrouwbare track- of speelduur valt er geen precieze tijd toe te kennen. De sessie blijft zichtbaar in album- en artiestaantallen en er verschijnen geen verzonnen trackbeurten.
+- De tracklijst volgt de gekozen persing. **Alles** vinkt de getoonde nummers aan. **Kant A** of **LP 1** vinkt de bijbehorende nummers aan wanneer de bron die indeling betrouwbaar levert. De gebruiker kan elk vinkje aanpassen vóór het opslaan. Daardoor werkt ook een sessie met twee losse nummers op verschillende kanten. Disgoose onthoudt per gebruiker en album de laatst gebruikte persing en laat die bovenaan wisselen.
+- Voor bevestigde nummers is de opgetelde catalogusduur of zelf ingevoerde speelduur een **schatting** van de vinylminuten. Een bevestigd nummer met onbekende duur telt als trackbeurt en levert geen minuten op. De totale luistertijd kan dus deels onbekend zijn. Een albumsessie zonder bevestigde nummers telt op album- en artiestniveau mee.
 - Een herhaalde draai is een nieuwe sessie. Een technische retry van dezelfde registratie levert één sessie op.
 
 ## Statistieken en betekenis
@@ -36,7 +36,7 @@ Het privéoverzicht toont topartiesten, topalbums en topnummers. De standaardper
 | --- | --- |
 | Beluisterde minuten | Standaardrangschikking. Tel gemeten streamingduur en herkenbaar geschatte vinylminuten op waar de cataloguskoppeling betrouwbaar is. |
 | Sessies | Aantal handmatig gelogde albumsessies, inclusief deelsessies of sessies zonder bekende luisterduur. |
-| Trackbeurten | Aantal bevestigde nummers voor vinyl. Toon geïmporteerde streamingbeurten als een eigen noemer, inclusief eventuele korte luisterbeurten. Een vinylsessie wordt niet als één streamingbeurt geteld. |
+| Trackbeurten | Eén trackbeurt per aangevinkt vinylnummer in een sessie. Nummers met onbekende speelduur tellen hierin mee. Toon geïmporteerde streamingbeurten afzonderlijk, inclusief eventuele korte luisterbeurten. |
 | Tijd zonder catalogusmatch | Blijft in het gemeten brontotaal en is herkenbaar als nog niet gekoppeld. Die tijd komt pas in een gecombineerde artiest-, album- of trackrangschikking als de relevante match betrouwbaar is. |
 
 Een Spotify-regel van 20 seconden voegt 20 seconden toe. Een bevestigde vinylkant met 18 minuten catalogusduur voegt 18 geschatte minuten toe. Een onbekende kant blijft een getelde albumsessie zonder verzonnen trackbeurten. Een bron met oudere historie mag geen indruk van volledige dekking geven. Gebruik in de app voor het totale overzicht daarom **alle beschikbare historie**.
@@ -59,12 +59,25 @@ MusicKit werkt op het web met ontwikkelaarstoegang en gebruikerstoestemming. Inl
 
 ## Catalogus en technische inpassing
 
-- De huidige albumcache gebruikt `albums.mb_release_group_id` als gedeelde albumidentiteit. Die releasegroep is bruikbaar voor albumtotalen. Welke kanten en tracks daadwerkelijk op vinyl zijn afgespeeld vereist een aparte editie en dragerindeling. Houd die optioneel per sessie. Historische sessies bewaren de bevestigde trackselectie en gebruikte duur, zodat een cataloguscorrectie geen stilzwijgende wijziging van oude cijfers wordt.
+- De huidige albumcache gebruikt `albums.mb_release_group_id` als gedeelde albumidentiteit. Die releasegroep is bruikbaar voor albumtotalen. De tracklijst hoort bij de concrete MusicBrainz-release, bijvoorbeeld een Europese vinylpersing. Toon formaat, jaar, label of barcode als die helpen om persingen te onderscheiden. Laad de tracks per medium via `GET /ws/2/release/{releaseMbid}?inc=recordings&fmt=json`. Gebruik de trackvolgorde en label een kant alleen als de indeling bekend is. Laat de gebruiker de gekozen persing bevestigen. [MusicBrainz releasegroepering](https://musicbrainz.org/doc/Release_Group) · [MusicBrainz API](https://musicbrainz.org/doc/MusicBrainz_API) · [Zoekvelden voor releases](https://musicbrainz.org/doc/MusicBrainz_API/Search/ReleaseSearch)
+- De MusicBrainz-track-ID identificeert de positie op deze uitgave. De recording-ID helpt dezelfde opname over uitgaven heen herkennen. Bewaar bij een sessie de gekozen release, de bevestigde trackselectie en de gebruikte duur, voor zover beschikbaar. Een cataloguscorrectie of wissel van persing herschrijft eerdere sessies niet stilzwijgend. [MusicBrainz Track](https://musicbrainz.org/doc/Track) · [MusicBrainz Recording](https://musicbrainz.org/doc/Recording)
+- Een MusicBrainz-album werkt voor vinylregistratie ook als `albums.spotify_id` leeg is. Een bevestigd nummer zonder streamingmatch telt als vinyltrackbeurt in Disgoose en als geschatte vinylminuten wanneer de speelduur bekend is. De import kan later een betrouwbare match toevoegen. Tot dan kunnen de vinyl- en streamingtrack los in de toplijst voorkomen.
 - Koppel op betrouwbare bronidentifiers en waar beschikbaar op gevalideerde MusicBrainz-identiteiten. ISRC kan een aanwijzing zijn en kan ambigu blijken. Alleen een overeenkomst op artiest en titel is onvoldoende bij remasters, liveversies, compilaties of gelijknamige nummers. Houd een bronrecord bij twijfel ongekoppeld. Voeg gecombineerde tijd pas toe op het niveau waarvoor de match betrouwbaar is.
 - Gebruik afzonderlijke, aan de eigenaar gekoppelde registraties voor luistersessies met eventueel bevestigde nummers en voor geïmporteerde gebeurtenissen met bron en importreferentie. Maak tijd, nauwkeurigheid, bron en cataloguskoppeling expliciet in de gegevens. De statistieken blijven herberekenbaar als iemand een sessie wijzigt of brongegevens verwijdert.
 - Huidige `ratings` en `getRatingInsights` meten beoordelingen. `rating_activity_events` is de sociale geschiedenis van beoordelingen. `want_to_listen` is een voornemenslijst. Geen van deze drie biedt aantoonbare luisterhistorie en ze worden niet terugwerkend omgezet.
 - Gebruikers moeten hun eigen data kunnen inzien, exporteren en verwijderen. Sluit aan bij de bestaande account-export en accountverwijdering. Test server-side eigenaarschap en database-isolatie tussen twee gebruikers. Deel luistersessies en toplijsten standaard nergens in profiel of activiteitenfeed.
 - Verwerk alleen de velden die nodig zijn voor herkenning, data, tijd, bron en duur. Bewaar geen IP-adres, useragent, onbehandeld archief of accountnaam uit een Spotify-export voor deze functie. Maak bestanden begrensd en verwerp beschadigde of misleidende archieven. Geef een gebruiker inzage in wat is opgeslagen en wat er bij verwijderen of ontkoppelen gebeurt. Muziekvoorkeuren kunnen persoonlijk zijn en rechtvaardigen geen secundaire profilering of advertentiegebruik. [AVG, artikelen 5, 6, 13, 17, 20, 25 en 32](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/)
+
+### Voorbeeld met IGOR
+
+De Europese Columbia-vinylpersing uit 2019 met barcode `190759652213` vermeldt **BOYFRIEND** op A4 met een speelduur van 3:57. De gecontroleerde Spotify-editie toont op positie 4 **Exactly What You Run From You End Up Chasing** met een duur van 0:14. Wie A4 op die LP aanvinkt, registreert in Disgoose één vinyltrackbeurt voor **BOYFRIEND** met 3:57 geschatte tijd. De gelijke positie is geen grond voor een koppeling met het interlude. [MusicBrainz vinylpersing](https://musicbrainz.org/release/a8a67012-0aa4-4a41-a9d7-f1c4f32414c3) · [Gecontroleerde Spotify-editie](https://open.spotify.com/embed/album/5zi7WsKlIiUXv09tbGLKsE)
+
+### Privétoevoegingen bij ontbrekende catalogusgegevens
+
+- Ontbreekt een nummer op de gevonden persing of staat de juiste persing niet in MusicBrainz, dan kan de gebruiker een privétrack met een titel en optionele speelduur aan het album toevoegen. De track is opnieuw selecteerbaar bij latere sessies en begint ongevinkt.
+- Ontbreekt het album in MusicBrainz, dan kan de gebruiker een privé-album aanmaken met artiest en albumtitel en daar desgewenst privétracks aan toevoegen. Dat album kan meteen als albumsessie worden gelogd, ook wanneer de tracklijst nog leeg is.
+- Privé-albums en privétracks hebben een eigen interne identiteit en zijn alleen beschikbaar voor hun eigenaar. Ze wijzigen de gedeelde catalogus niet en horen bij de eigen statistieken, export en accountverwijdering. Een privétrack krijgt niet automatisch een catalogus- of streamingmatch op basis van titel.
+- Een albumsessie zonder bevestigde nummers blijft beschikbaar als de juiste tracklijst ontbreekt.
 
 ## Voorwaarden, kosten en intellectuele eigendom
 
@@ -88,11 +101,12 @@ Meet het tweede-weekgebruik op basis van vrijwillige sessies. Een eerste positie
 ## Acceptatiecriteria voor de eerste testversie
 
 1. De gebruiker logt vanuit een album in enkele tikken een complete sessie en kan daarna een tweede sessie opslaan op hetzelfde album. De bestaande rating, Want to listen-lijst en activiteitenfeed blijven zoals ze waren.
-2. Bij een dubbel-LP met ongelijke speelduur maakt het kiezen van één LP een halve sessie aan met de trackposities van die LP. Een bevestigde kwartselectie voegt alleen de gekozen tracks toe. Een onzekere editie levert zonder bevestiging een albumsessie op zonder trackbeurten.
+2. De gebruiker kiest één keer een persing en kan die in een nieuwe sessie wisselen. **Nummers kiezen** begint elke sessie met lege checkboxen, ook bij een onthouden persing. Twee losse vinkjes leveren precies twee trackbeurten op, ongeacht hun positie op de plaat. Een LP- of kantknop werkt als voorselectie over de bijbehorende fysieke tracks. De gecontroleerde *IGOR*-persing toont **BOYFRIEND** en registreert die als vinyltrackbeurt zonder streamingmatch. Een plaat zonder Spotify-ID blijft logbaar.
 3. Geschatte vinylminuten, gemeten streamingminuten, vinylsessies en trackbeurten zijn te onderscheiden. De vijf periodes en bronfilters sluiten aan op de opgeslagen gegevens. Een latere correctie of verwijdering past relevante ranglijsten aan.
 4. Met fictieve Spotify-exportregels toont de importpreview de dekking, overlap en ontbrekende matches. Twee overlappende imports verdubbelen identieke gebeurtenissen niet. Ongekoppelde minuten blijven in het brontotaal. Een aparte vals-positieve test houdt twee legitieme herhaalde plays behouden.
-5. Een gebruiker kan geen luistersessies of importgegevens van een ander zien of bewerken. Vanuit het sociale profiel en de feed is de nieuwe dataset standaard niet zichtbaar. Accountverwijdering, export en bronverwijdering zijn opgenomen in de privacytests.
+5. Een gebruiker kan geen luistersessies, importgegevens, privé-albums of privétracks van een ander zien of bewerken. Vanuit het sociale profiel en de feed is de nieuwe dataset standaard niet zichtbaar. Accountverwijdering, export en bronverwijdering zijn opgenomen in de privacytests.
 6. Als de echte import nog niet is getoetst, draait de beta met handmatig vinyl en werkt de eigen statistiekpagina met lege of nog niet gekoppelde streamingbronnen.
+7. De gebruiker kan een privétrack toevoegen aan een bekend album en een privé-album opslaan met alleen artiest en titel. Een privétrack blijft bij een volgende sessie beschikbaar. Een aangevinkte privétrack zonder speelduur geeft precies één trackbeurt en geen geschatte minuten. Geen van beide toevoegingen verschijnt in de gedeelde catalogus.
 
 ## Besluiten na de beta
 
